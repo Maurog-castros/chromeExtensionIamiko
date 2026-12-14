@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IAmiko</title><link rel="stylesheet" href="sidepanel.css"><link rel="stylesheet" href="agent-controls.css"><link rel="stylesheet" href="history.css"></head><body>
+<header class="topbar"><div class="brand"><span class="mark">i</span><span>IAmiko</span><span class="mode">AGENT</span></div><div class="top-actions"><button id="history" class="icon-button" title="Sesiones recientes" aria-label="Sesiones recientes"><svg viewBox="0 0 24 24"><path d="M2 5v5h5M2.4 10A10 10 0 1 1 4 18M12 6v6l3.5 2"/></svg></button><button id="newChat" class="icon-button" title="Nueva conversación"><svg viewBox="0 0 24 24"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 8-8 3 3-8 8z"/></svg></button><button id="openSettings" class="icon-button" title="Configuración">⚙</button></div></header>
+<section id="tabContext" class="tab-context" hidden><span class="status-dot"></span><div><strong>Pestaña activa</strong><small id="tabLabel">Comprobando…</small></div></section>
+<main id="messages" aria-live="polite"><section id="welcome" class="welcome" aria-label="Conversación vacía"></section></main>
+<div id="status" class="run-status" hidden><span class="spinner"></span><span id="statusText">Pensando…</span></div>
+<footer class="composer-wrap"><form id="composer" class="composer"><textarea id="prompt" rows="1" placeholder="¿Cómo puedo ayudarte hoy?" aria-label="Mensaje"></textarea><div class="composer-actions"><button type="button" class="attach-button" title="Próximamente: adjuntar contexto">＋</button><span class="model-label">auto-vscode · Agente</span><button id="send" type="submit" class="send-button" aria-label="Enviar">↑</button></div></form><small>IAmiko puede equivocarse. Revisa las acciones antes de aprobar.</small></footer>
+<dialog id="settingsDialog"><form id="settingsForm" method="dialog"><div class="dialog-title"><h2>Configurar acceso</h2><button type="button" id="closeSettings" class="icon-button">×</button></div><label>IAMIKO_TOKEN<input id="token" type="password" autocomplete="off" placeholder="Token del gateway"></label><details><summary>Avanzado</summary><label>URL del API<input id="baseUrl" type="url"></label><label>Modelo<input id="model" type="text"></label></details><p class="privacy-note">Se guarda únicamente en el almacenamiento local de esta extensión.</p><button class="primary" value="save">Guardar configuración</button></form></dialog>
+
+<dialog id="drawer" aria-label="Sesiones recientes">
+ <header><strong>Sesiones recientes</strong>
+ <button class="icon-button" id="findChat" title="Buscar chats"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+ <button class="icon-button" id="hideDrawer" title="Cerrar historial"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+ <input id="search" type="search" hidden placeholder="Buscar en los chats" aria-label="Buscar en los chats">
+
+ <nav id="chats" aria-label="Conversaciones"></nav>
+
+</dialog>
+<dialog id="editChat" aria-labelledby="editTitle"><form id="editForm">
+ <strong id="editTitle"></strong><p id="warning"></p>
+ <input id="chatName" maxlength="140" aria-label="Nombre del chat">
+ <div><button type="button" id="cancelEdit">Cancelar</button><button class="primary" id="confirmEdit">Guardar</button></div>
+</form></dialog>
+<script type="module" src="sidepanel.js"></script></body></html>

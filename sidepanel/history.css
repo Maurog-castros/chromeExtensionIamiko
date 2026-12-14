@@ -1,0 +1,32 @@
+.topbar svg,#drawer svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+.topbar{padding:0 9px}
+.icon-button:disabled{opacity:.45;cursor:wait}
+#drawer{margin:auto;width:min(400px,calc(100% - 28px));height:min(600px,calc(100% - 32px));max-height:none;border:1px solid #414141;border-radius:16px;background:#303030;color:#eee;padding:16px;font:14px/1.45 "Segoe UI",sans-serif}
+#drawer::backdrop{background:#000a}
+#drawer[open]{display:flex;flex-direction:column;gap:12px}
+#drawer header,#drawer button,.chat,#editForm div{display:flex;align-items:center}
+#drawer header{padding-left:8px;gap:3px}
+#drawer strong{margin-right:auto;font-size:clamp(16px,5vw,20px);letter-spacing:-.5px}
+#drawer button,#cancelEdit{background:none;border:0;border-radius:8px;padding:8px;cursor:pointer;text-align:left}
+#drawer .icon-button{justify-content:center;padding:5px;color:#ddd}
+#drawer button:hover,#drawer .chat:hover,#drawer .chat:focus-within,#drawer .selected{background:#404040;color:#fff}
+#chats{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#777 transparent}
+#chats h3,#chats p{color:#ccc;font-size:13px;margin:12px 10px 7px;font-weight:500}
+.chat{border-radius:8px;color:#bbb;padding-left:16px;gap:8px}
+.chat:before{content:"";width:6px;height:6px;border-radius:50%;border:1px solid #666;flex:none}
+.chat.selected:before{background:#4096ef;border-color:#4096ef}
+#drawer .chat button:first-child{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:none}
+.chat time{display:none;color:#bbb;font-size:12px;white-space:nowrap}
+.chat:is(:hover,:focus-within,.selected) time{display:block}
+#drawer .more{color:#bbb;font-size:18px;padding:3px 7px}
+#drawer .options{display:flex;flex-wrap:wrap;padding:4px;background:#242424;border-radius:10px;font-size:13px}
+#drawer .danger{color:#ff918a}
+#editForm div{justify-content:flex-end;gap:8px;margin-top:16px}
+#chatName{width:100%}
+#editForm .primary{width:auto}
+#warning{overflow-wrap:anywhere}
+@media(max-width:350px){#drawer{padding:10px}.chat{padding-left:8px;gap:3px}.brand{gap:5px}}
+
+#history{display:grid;place-items:center;color:#fafafa;border-radius:8px}
+#history svg{width:20px;height:20px;stroke-width:2}
+#history:is(:hover,:focus-visible){background:#ffffff10}

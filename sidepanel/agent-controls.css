@@ -1,0 +1,20 @@
+.attach-button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 21px;
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.attach-button:hover { color: var(--orange-2); }
+
+.model-label {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.tab-context[hidden] { display: none; }
+
+.welcome:empty { min-height: 100%; }
