@@ -31,4 +31,4 @@ La API predeterminada es `https://ia.iamiko.cl/vscode/v1` y utiliza el modelo `a
 
 ## Seguridad
 
-Las herramientas de lectura pueden ejecutarse automáticamente. Navegar, hacer clic, rellenar campos y desplazar la página requieren aprobación visible. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
+Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página durante la solicitud actual en esa pestaña, incluso si cambia el sitio. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.

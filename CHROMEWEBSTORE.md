@@ -10,7 +10,7 @@
 
 **Detailed Description**
 
-IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, investigar información y completar tareas. Puedes conversar desde un panel lateral que permanece abierto junto a la web. Las acciones que modifican una página se muestran antes de ejecutarse y requieren tu aprobación.
+IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, investigar información y completar tareas. Puedes conversar desde un panel lateral que permanece abierto junto a la web. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página durante la solicitud actual en esa pestaña, incluso si cambia el sitio.
 
 **Category**: Productivity
 
