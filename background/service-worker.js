@@ -25,12 +25,13 @@ async function runAgent(conversationId, decision) {
       }
       run.queue = assistant.tool_calls.slice();
     }
+    const rejected = decision === false;
     while (run.queue.length) {
       const call = run.queue[0];
       const name = call.function.name;
       let tab, result;
       if (WRITE_TOOLS.has(name)) {
-        if (decision === false) {
+        if (rejected) {
           result = {ok:false, denied:true, message:"El usuario rechazó esta acción."};
         } else {
           tab = await getActiveTab();
