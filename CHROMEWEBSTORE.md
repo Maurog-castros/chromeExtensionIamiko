@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — IAmiko Browser Agent
 
-> Last Updated: 2026-12-11
+> Last Updated: 2026-12-18
 
 ## Store Listing
 
@@ -30,6 +30,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Permission | Type | Justification |
 |---|---|---|
+| alarms | Comprueba la versión local al cerrar el panel en instalaciones de desarrollo. |
 | sidePanel | permissions | Mantiene el chat visible junto a la página durante tareas de varios pasos. |
 | storage | permissions | Guarda localmente configuración, token e historial reciente. |
 | tabs | permissions | Identifica la pestaña activa y muestra su título y URL como contexto. |
@@ -61,6 +62,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 0.2.0 | 2026-12-18 | Recuperación del agente y actualización local desde GitHub Releases. | GitHub |
 | 0.1.0 | 2026-12-11 | MVP de chat, lectura de páginas y acciones con aprobación. | Draft |
 
 ## Known Issues / Limitations

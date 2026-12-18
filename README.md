@@ -32,3 +32,35 @@ La API predeterminada es `https://ia.iamiko.cl/vscode/v1` y utiliza el modelo `a
 ## Seguridad
 
 Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página durante la solicitud actual en esa pestaña, incluso si cambia el sitio. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
+
+## Control de espera y pruebas de rendimiento
+
+La extensión conserva su bucle de herramientas y las aprobaciones por pestaña. Usa una adaptación local de idleWatchdog de DeepSeek Harness 9e7a095561 (packages/util/timeout, licencia en shared/LICENSE.deepseek). El proveedor sigue siendo IAmiko Chat Completions.
+
+Un evento [DONE] o finish_reason de cierre termina la lectura sin esperar el cierre HTTP. Tras 25 segundos de inactividad se corta la petición. Si el agente deja de informar al panel durante 45 segundos, el panel recupera el envío. El tiempo de aprobación queda excluido. Una acción ya iniciada puede haber tenido efecto. Comprueba la página antes de repetirla.
+
+Con Playwright para Python y Chromium instalados, ejecuta python scripts/test-stream.py, python scripts/test-approval.py y python scripts/test-history.py. Usan perfiles temporales y respuestas simuladas.
+
+Con IAMIKO_TOKEN en el entorno, node scripts/benchmark-iamiko.mjs mide cinco consultas breves y python scripts/benchmark-browser.py mide tres lecturas de una bandeja ficticia de 50 filas. Ambos consumen la API real. El segundo acepta IAMIKO_EXTENSION_ROOT para comparar otra versión local sin cargar el perfil personal de Chrome.
+
+Para distribuir la extensión incluye solamente manifest.json, background, content, shared y sidepanel. Nunca empaquetes el directorio de trabajo completo ni archivos .env.
+
+## Actualizaciones desde GitHub Releases en Windows
+
+Chrome instalado desde la Web Store usa el canal de Google. Para desarrollo en Windows, clona https://github.com/Maurog-castros/chromeExtensionIamiko.git en una carpeta dedicada y carga esa carpeta en chrome://extensions con el modo desarrollador activado. Si ya estaba cargada, pulsa Recargar una vez tras instalar la versión 0.2.0. Mantén la misma ruta para conservar el identificador de la extensión.
+
+Con Git y PowerShell 7 instalados, ejecuta desde el clon:
+
+```powershell
+pwsh -NoProfile -File scripts/install-updater.ps1
+```
+
+La tarea de Windows «IAmiko Browser - GitHub Releases» consulta cada hora el último release estable del repositorio. Solo avanza main por fast-forward al commit de la etiqueta publicada si hay un ZIP de la versión y el árbol está limpio. No actualiza instalaciones extraídas directamente del ZIP. El registro local se guarda en %LOCALAPPDATA%\IAmikoBrowserUpdater\latest.log. La tarea usa una copia del script de actualización. Para cambiar esa copia vuelve a ejecutar el instalador.
+
+Cada cinco minutos la extensión de desarrollo compara su versión con la del manifiesto local. Se recarga cuando el panel lateral está cerrado. Si un sitio estaba abierto durante la actualización, recarga la pestaña antes de usar las herramientas. Para suspender las descargas ejecuta:
+
+```powershell
+Disable-ScheduledTask -TaskName 'IAmiko Browser - GitHub Releases'
+```
+
+Para publicar, actualiza las versiones de manifest.json y package.json, documenta los cambios en RELEASE.md, integra los cambios en main y sube la etiqueta vX.Y.Z correspondiente. GitHub Actions ejecuta las pruebas unitarias y publica el ZIP en Releases.

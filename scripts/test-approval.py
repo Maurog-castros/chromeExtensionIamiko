@@ -22,15 +22,18 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
         const delta = results.some(r=>r.denied) ? {content:"Rechazado"} :
           results.length===3 ? {content:"Terminado"} :
           {tool_calls:results.length ? [call(0)] : [call(0),call(1)]};
-        return new Response('data: '+JSON.stringify({choices:[{delta}]})+'\n');
+        return new Response('data: '+JSON.stringify({choices:[{delta}]})+'\n\ndata: [DONE]\n\n');
       };
     }""")
     panel = ctx.new_page()
     panel.set_default_timeout(4000)
     panel.goto(worker.url.split("/background")[0]+"/sidepanel/sidepanel.html")
+    panel.clock.install()
     for choice, expected in [(".approve","Terminado"), ("button:first-child","Rechazado")]:
         panel.fill("#prompt", "Desplaza la pagina")
         panel.press("#prompt", "Enter")
+        panel.wait_for_selector(".approval-actions")
+        panel.clock.fast_forward(46000)
         panel.click(".approval-actions "+choice)
         panel.get_by_text(expected, exact=True).wait_for()
         assert panel.locator(".approval-card").count() == 0

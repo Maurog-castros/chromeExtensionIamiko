@@ -13,7 +13,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
   return c,w,a,w.url.split('/background')[0]+'/sidepanel/sidepanel.html'
  c,w,a,url=launch()
  w.evaluate("""async ()=>{await chrome.storage.local.set({conversation:{messages:[{role:'user',content:'Inventario Odoo 20'},{role:'assistant',content:'Aurora'}]},settings:{token:'fake',baseUrl:'https://example.test',model:'test'}})
- self.fetch=async(u,o)=>{self.last=JSON.parse(o.body).messages.slice(1);return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Listo'}}]})+'\\n')}}""")
+ self.fetch=async(u,o)=>{self.last=JSON.parse(o.body).messages.slice(1);return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Listo'}}]})+'\\n\\ndata: [DONE]\\n\\n')}}""")
  a.goto(url)
  a.get_by_text('Aurora').wait_for()
  def send(msg):
@@ -52,4 +52,3 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
  a.wait_for_function("document.querySelectorAll('.chat').length===1")
  print('PASS')
  c.close()
-
