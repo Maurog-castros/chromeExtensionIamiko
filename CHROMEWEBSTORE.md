@@ -62,6 +62,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 0.2.1 | 2026-12-18 | Versión activa visible en Configurar acceso. | GitHub |
 | 0.2.0 | 2026-12-18 | Recuperación del agente y actualización local desde GitHub Releases. | GitHub |
 | 0.1.0 | 2026-12-11 | MVP de chat, lectura de páginas y acciones con aprobación. | Draft |
 

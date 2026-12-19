@@ -31,5 +31,12 @@ with sync_playwright() as pw, TemporaryDirectory(ignore_cleanup_errors=True) as 
     assert page.evaluate("chrome.runtime.getManifest().version")=="9.9.9"
     assert page.evaluate("chrome.storage.local.get('testValue')")=={"testValue":42}
     assert page.evaluate("chrome.alarms.get('iamiko-local-version')")
-    print("PASS reload and storage")
+    for width in (300, 390):
+        page.set_viewport_size({"width":width,"height":600})
+        page.click("#openSettings")
+        version=page.locator("#extensionVersion")
+        assert version.is_visible() and version.inner_text()=="Versión 9.9.9"
+        assert page.locator("#settingsDialog").evaluate("d => d.scrollWidth <= d.clientWidth")
+        page.click("#closeSettings")
+    print("PASS reload, storage and settings version")
     ctx.close()

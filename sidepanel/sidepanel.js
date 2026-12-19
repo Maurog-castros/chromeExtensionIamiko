@@ -177,6 +177,7 @@ function renderHistory(){
 }
 
 async function initialize(){
+  $("#extensionVersion").textContent = `Versión ${chrome.runtime.getManifest().version}`;
   const data=await storage.get(null);
   for(const [key,value] of Object.entries(data)){
     if(key.startsWith("chat:"))chats.set(value.id,value);

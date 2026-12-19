@@ -1,1 +1,1 @@
-{"name":"iamiko-browser-agent","version":"0.2.0","private":true,"type":"module","scripts":{"test":"node --test","check":"node --check background/service-worker.js && node --check content/content-script.js && node --check sidepanel/sidepanel.js && node --check shared/protocol.js"}}
+{"name":"iamiko-browser-agent","version":"0.2.1","private":true,"type":"module","scripts":{"test":"node --test","check":"node --check background/service-worker.js && node --check content/content-script.js && node --check sidepanel/sidepanel.js && node --check shared/protocol.js"}}
