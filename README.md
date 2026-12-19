@@ -31,7 +31,7 @@ La API predeterminada es `https://ia.iamiko.cl/vscode/v1` y utiliza el modelo `a
 
 ## Seguridad
 
-Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
+La primera herramienta de cada tarea fija la pestaña de destino. Si cambias de pestaña, la tarea continúa en la original. Al cerrar la pestaña original la tarea se detiene. Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
 
 ## Control de espera y pruebas de rendimiento
 
@@ -39,7 +39,7 @@ La extensión conserva su bucle de herramientas y las aprobaciones por pestaña.
 
 Un evento [DONE] o finish_reason de cierre termina la lectura sin esperar el cierre HTTP. Tras 25 segundos de inactividad se corta la petición. Si el agente deja de informar al panel durante 45 segundos, el panel recupera el envío. El tiempo de aprobación queda excluido. Una acción ya iniciada puede haber tenido efecto. Comprueba la página antes de repetirla.
 
-Con Playwright para Python y Chromium instalados, ejecuta python scripts/test-stream.py, python scripts/test-approval.py y python scripts/test-history.py. Usan perfiles temporales y respuestas simuladas.
+Con Playwright para Python y Chromium instalados, ejecuta python scripts/test-inbox-approval.py, python scripts/test-stream.py, python scripts/test-approval.py y python scripts/test-history.py. Usan perfiles temporales y respuestas simuladas.
 
 Con IAMIKO_TOKEN en el entorno, node scripts/benchmark-iamiko.mjs mide cinco consultas breves y python scripts/benchmark-browser.py mide tres lecturas de una bandeja ficticia de 50 filas. Ambos consumen la API real. El segundo acepta IAMIKO_EXTENSION_ROOT para comparar otra versión local sin cargar el perfil personal de Chrome.
 

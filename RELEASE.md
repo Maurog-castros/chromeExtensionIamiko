@@ -1,3 +1,3 @@
-## IAmiko Browser Agent 0.2.2
+## IAmiko Browser Agent 0.2.3
 
-Aprueba una vez por chat y pestaña. Los mensajes siguientes conservan el permiso durante la sesión de Chrome, incluso si navegas a otro sitio en la misma pestaña. Puedes revocarlo desde el engranaje.
+Las acciones de una tarea conservan la pestaña inicial y la aprobación aunque cambies el foco. Puedes revocar el permiso desde el engranaje. La lectura de página reconoce casillas personalizadas y su estado de selección.
