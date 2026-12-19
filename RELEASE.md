@@ -1,3 +1,3 @@
-## IAmiko Browser Agent 0.2.1
+## IAmiko Browser Agent 0.2.2
 
-Abre el engranaje para ver la versión que Chrome tiene cargada debajo de «Configurar acceso». El indicador se actualiza al recargar la extensión.
+Aprueba una vez por chat y pestaña. Los mensajes siguientes conservan el permiso durante la sesión de Chrome, incluso si navegas a otro sitio en la misma pestaña. Puedes revocarlo desde el engranaje.

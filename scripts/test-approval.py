@@ -29,14 +29,49 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
     panel.set_default_timeout(4000)
     panel.goto(worker.url.split("/background")[0]+"/sidepanel/sidepanel.html")
     panel.clock.install()
-    for choice, expected in [(".approve","Terminado"), ("button:first-child","Rechazado")]:
+    def send():
         panel.fill("#prompt", "Desplaza la pagina")
         panel.press("#prompt", "Enter")
+
+    def decide(choice):
         panel.wait_for_selector(".approval-actions")
         panel.clock.fast_forward(46000)
         panel.click(".approval-actions "+choice)
-        panel.get_by_text(expected, exact=True).wait_for()
-        assert panel.locator(".approval-card").count() == 0
+        panel.wait_for_selector("#send:enabled")
+
+    send()
+    decide(".approve")
+    panel.get_by_text("Terminado", exact=True).wait_for()
     page.wait_for_function("scrollY > 0", timeout=3000)
+    for i in range(1, 3):
+        if i == 2:
+            panel.reload()
+            panel.get_by_text("Terminado", exact=True).first.wait_for()
+        send()
+        panel.get_by_text("Terminado", exact=True).nth(i).wait_for()
+        assert panel.locator(".approval-card").count() == 0
+
+    other = ctx.new_page()
+    other.route("https://other.test/", lambda route: route.fulfill(
+        content_type="text/html", body="<body style='height:5000px'>Other</body>"))
+    other.goto("https://other.test/")
+    other.bring_to_front()
+    send()
+    decide("button:first-child")
+    panel.get_by_text("Rechazado", exact=True).wait_for()
+    assert other.evaluate("scrollY") == 0
+    send()
+    decide(".approve")
+    other.wait_for_function("scrollY > 0",timeout=3000)
+    panel.click("#openSettings")
+    panel.click("#revokeApproval")
+    panel.wait_for_selector("#revokeApproval",state="hidden")
+    panel.click("#closeSettings")
+    send()
+    decide(".approve")
+    panel.click("#newChat")
+    send()
+    decide("button:first-child")
+    panel.get_by_text("Rechazado", exact=True).wait_for()
     ctx.close()
-    print("OK approval and rejection")
+    print("PASS multi-turn approval, panel reload, separate tabs, rejection, revocation and new chat")

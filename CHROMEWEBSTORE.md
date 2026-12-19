@@ -10,7 +10,7 @@
 
 **Detailed Description**
 
-IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, investigar información y completar tareas. Puedes conversar desde un panel lateral que permanece abierto junto a la web. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página durante la solicitud actual en esa pestaña, incluso si cambia el sitio.
+IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, investigar información y completar tareas. Puedes conversar desde un panel lateral que permanece abierto junto a la web. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje.
 
 **Category**: Productivity
 
@@ -62,6 +62,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 0.2.2 | 2026-12-18 | Aprobación por chat y pestaña con revocación desde configuración. | GitHub |
 | 0.2.1 | 2026-12-18 | Versión activa visible en Configurar acceso. | GitHub |
 | 0.2.0 | 2026-12-18 | Recuperación del agente y actualización local desde GitHub Releases. | GitHub |
 | 0.1.0 | 2026-12-11 | MVP de chat, lectura de páginas y acciones con aprobación. | Draft |

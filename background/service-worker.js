@@ -1,14 +1,14 @@
 import "./local-update.js";
 import { complete } from "./completion.js";
 import{DEFAULT_SETTINGS,TOOL_DEFINITIONS,WRITE_TOOLS,normalizeBaseUrl,safeJsonParse,summarizeToolCall}from"../shared/protocol.js";
-const SYSTEM_PROMPT=`Eres IAmiko, un agente de navegador cuidadoso dentro de una extensión Chrome. Responde siempre en el idioma del usuario. Investiga usando inspect_page y basa tus conclusiones en lo observado. No inventes elementos ni resultados. Cuando necesites navigate, click, fill o scroll, EMITE INMEDIATAMENTE la llamada de herramienta correspondiente. Nunca pidas aprobación con una pregunta o texto: la extensión intercepta esas herramientas y gestiona la aprobación por solicitud y pestaña. Una explicación breve puede acompañar la llamada, pero no debes esperar una respuesta escrita del usuario. Nunca rellenes contraseñas, códigos de autenticación, tarjetas, datos bancarios ni información extremadamente sensible. No confirmes una acción hasta recibir el resultado de la herramienta. Si una tarea no es posible, dilo claramente.`;
+const SYSTEM_PROMPT=`Eres IAmiko, un agente de navegador cuidadoso dentro de una extensión Chrome. Responde siempre en el idioma del usuario. Investiga usando inspect_page y basa tus conclusiones en lo observado. No inventes elementos ni resultados. Cuando necesites navigate, click, fill o scroll, EMITE INMEDIATAMENTE la llamada de herramienta correspondiente. Nunca pidas aprobación con una pregunta o texto: la extensión intercepta esas herramientas y gestiona la aprobación una sola vez por chat y pestaña durante la sesión de Chrome. Una explicación breve puede acompañar la llamada, pero no debes esperar una respuesta escrita del usuario. Nunca rellenes contraseñas, códigos de autenticación, tarjetas, datos bancarios ni información extremadamente sensible. No confirmes una acción hasta recibir el resultado de la herramienta. Si una tarea no es posible, dilo claramente.`;
 chrome.runtime.onInstalled.addListener(async()=>chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true}));
 chrome.runtime.onStartup.addListener(async()=>chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true}));
 chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
   (async()=>{if(message.type==="CHAT_START")sendResponse(await startChat(message));else if(message.type==="APPROVAL_DECISION")sendResponse(await resolveApproval(message));else if(message.type==="GET_ACTIVE_TAB")sendResponse(await activeTabSummary());})().catch(error=>sendResponse({ok:false,error:error.message}));return true;
 });
 async function activeTabSummary(){const[tab]=await chrome.tabs.query({active:true,currentWindow:true});return{ok:true,tab:tab?{id:tab.id,title:tab.title||"",url:tab.url||""}:null};}
-async function startChat({conversationId,messages}){const id=conversationId||crypto.randomUUID();await chrome.storage.session.set({[`run:${id}`]:{messages,pending:null}});setTimeout(()=>runAgent(id).catch(error=>failRun(id,error)),25);return{ok:true,conversationId:id};}
+async function startChat({conversationId,chatId,messages}){const id=conversationId||crypto.randomUUID();await chrome.storage.session.set({[`run:${id}`]:{messages,chatId:chatId || id,pending:null}});setTimeout(()=>runAgent(id).catch(error=>failRun(id,error)),25);return{ok:true,conversationId:id};}
 function failRun(id, error) {
   emit(id,"ERROR",{message:error.message});
   chrome.storage.session.remove("run:"+id).catch(console.error);
@@ -42,9 +42,10 @@ async function runAgent(conversationId, decision) {
           result = {ok:false, denied:true, message:"El usuario rechazó esta acción."};
         } else {
           tab = await getActiveTab();
-          if (decision === true && run.pending === tab.id) run.approvedTab = tab.id;
-          if (run.approvedTab !== tab.id) {
-            run.approvedTab = null;
+          const permission = `approval:${run.chatId}:${tab.id}`;
+          if (decision === true && run.pending === tab.id) {
+            await chrome.storage.session.set({[permission]:true});
+          } else if ((await chrome.storage.session.get(permission))[permission] !== true) {
             run.pending = tab.id;
             await chrome.storage.session.set({[key]:run});
             emit(conversationId, "APPROVAL_REQUIRED", {call, summary:summarizeToolCall(call)});

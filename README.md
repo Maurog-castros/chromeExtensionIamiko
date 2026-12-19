@@ -7,7 +7,7 @@ Extensión Chrome Manifest V3 para conversar con `ia.iamiko.cl` y ejecutar tarea
 - Chat con respuesta en streaming.
 - Contexto estructurado de la página activa (URL, título, texto y controles interactivos).
 - Herramientas para investigar, desplazarse, navegar, hacer clic y rellenar formularios.
-- Confirmación humana obligatoria antes de toda acción que modifica la página.
+- Una confirmación inicial por chat y pestaña para las acciones que modifican la página.
 - Historial y configuración guardados localmente en Chrome.
 
 ## Ejecutar en Chrome
@@ -31,7 +31,7 @@ La API predeterminada es `https://ia.iamiko.cl/vscode/v1` y utiliza el modelo `a
 
 ## Seguridad
 
-Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página durante la solicitud actual en esa pestaña, incluso si cambia el sitio. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
+Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
 
 ## Control de espera y pruebas de rendimiento
 
