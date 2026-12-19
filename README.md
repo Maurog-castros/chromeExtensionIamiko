@@ -37,6 +37,10 @@ La primera herramienta de cada tarea fija la pestaña de destino. Si cambias de 
 
 La extensión conserva su bucle de herramientas y las aprobaciones por pestaña. Usa una adaptación local de idleWatchdog de DeepSeek Harness 9e7a095561 (packages/util/timeout, licencia en shared/LICENSE.deepseek). El proveedor sigue siendo IAmiko Chat Completions.
 
+Cada solicitud permite hasta 24 rondas de herramientas. Al agotar las rondas se solicita un resumen sin herramientas. Si el modelo no puede resumir, el panel advierte que el resultado está pendiente de verificación.
+
+Tras un clic se muestran avisos nuevos de regiones accesibles de la página. Para controles reconocidos por su nombre como borrado, la extensión espera hasta dos segundos y bloquea un segundo clic de borrado en la misma solicitud. La detección depende de la etiqueta del control. Un aviso genérico no garantiza que se haya completado la acción. Pruebas en una bandeja ficticia con python scripts/test-rounds.py.
+
 Un evento [DONE] o finish_reason de cierre termina la lectura sin esperar el cierre HTTP. Tras 25 segundos de inactividad se corta la petición. Si el agente deja de informar al panel durante 45 segundos, el panel recupera el envío. El tiempo de aprobación queda excluido. Una acción ya iniciada puede haber tenido efecto. Comprueba la página antes de repetirla.
 
 Con Playwright para Python y Chromium instalados, ejecuta python scripts/test-inbox-approval.py, python scripts/test-stream.py, python scripts/test-approval.py y python scripts/test-history.py. Usan perfiles temporales y respuestas simuladas.

@@ -1,3 +1,3 @@
-## IAmiko Browser Agent 0.2.3
+## IAmiko Browser Agent 0.2.4
 
-Las acciones de una tarea conservan la pestaña inicial y la aprobación aunque cambies el foco. Puedes revocar el permiso desde el engranaje. La lectura de página reconoce casillas personalizadas y su estado de selección.
+Las tareas disponen de 24 rondas y un resumen final sin herramientas. El panel muestra avisos nuevos de la página después de un clic. Se bloquean intentos repetidos de pulsar controles identificados como borrado dentro de una misma solicitud. La navegación espera la carga de la página.

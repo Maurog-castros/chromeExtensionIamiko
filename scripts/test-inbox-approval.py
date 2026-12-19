@@ -53,7 +53,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
     panel.click(".approve")
     page.get_by_text("Buscado").wait_for(timeout=4000)
     assert page.locator("input").input_value()=="GitHub"
-    panel.wait_for_function("document.querySelectorAll('.tool-card').length>=4")
+    panel.locator(".tool-card").nth(3).wait_for()
     other=ctx.new_page()
     other.route("https://other.test/",lambda r:r.fulfill(content_type="text/html",body="<body style='height:5000px'>Otra</body>"))
     other.goto("https://other.test/")
