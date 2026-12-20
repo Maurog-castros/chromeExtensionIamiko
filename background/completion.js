@@ -2,7 +2,7 @@ import { idleWatchdog, TimeoutReason } from "../shared/dsh-timeout.js";
 import { mergeToolCallDelta, TOOL_DEFINITIONS } from "../shared/protocol.js";
 
 export async function complete(url, options, onText, idleMs = 25000) {
-  const guard = idleWatchdog(undefined, idleMs, "IAMIKO_IDLE");
+  const guard = idleWatchdog(options.signal, idleMs, "IAMIKO_IDLE");
   let reader;
   try {
     const response = await guard.next({next: () => fetch(url, {...options, signal:guard.signal})});

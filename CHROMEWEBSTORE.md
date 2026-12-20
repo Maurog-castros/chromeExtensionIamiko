@@ -62,6 +62,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Version | Date | Changes | Status |
 |---|---|---|---|
+| 0.2.5 | 2026-12-19 | Puntero visual, recarga de la búsqueda y verificación del borrado en Gmail. | Local |
 | 0.2.4 | 2026-12-18 | Resumen al finalizar y protección contra borrados repetidos. | GitHub |
 | 0.2.3 | 2026-12-18 | Una pestaña por tarea y lectura de casillas ARIA. | GitHub |
 | 0.2.2 | 2026-12-18 | Aprobación por chat y pestaña con revocación desde configuración. | GitHub |

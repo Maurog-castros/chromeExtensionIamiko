@@ -1,3 +1,4 @@
+from goal_fixture import mock_goals
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from tempfile import TemporaryDirectory
@@ -16,6 +17,7 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         }
       }));
     }""")
+    mock_goals(worker,"chat")
     page = ctx.pages[0]
     page.set_default_timeout(3000)
     page.goto(worker.url.split("/background")[0]+"/sidepanel/sidepanel.html")
@@ -24,19 +26,19 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         start = perf_counter()
         page.press("#prompt", "Enter")
         page.get_by_text("Listo", exact=True).nth(i).wait_for()
-        page.wait_for_selector("#send:enabled")
+        page.wait_for_selector("#send:enabled", state="attached")
         print(round((perf_counter()-start)*1000), "ms")
     worker.evaluate("self.fetch = async () => new Response(new ReadableStream())")
     page.fill("#prompt", "Sin respuesta")
     start = perf_counter()
     page.press("#prompt", "Enter")
     page.get_by_text("IAmiko dejó de responder", exact=False).wait_for(timeout=32000)
-    page.wait_for_selector("#send:enabled")
+    page.wait_for_selector("#send:enabled", state="attached")
     print("idle", round(perf_counter()-start, 2), "s")
     worker.evaluate("self.fetch = async () => new Response('data: [DONE]\\n\\n')")
     page.fill("#prompt", "Reintento")
     page.press("#prompt", "Enter")
     page.get_by_text("respuesta vacía", exact=False).wait_for()
-    page.wait_for_selector("#send:enabled")
+    page.wait_for_selector("#send:enabled", state="attached")
     assert worker.evaluate("async () => !Object.keys(await chrome.storage.session.get(null)).some(k => k.startsWith('run:'))")
     ctx.close()

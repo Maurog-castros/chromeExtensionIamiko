@@ -25,8 +25,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         page.fill("#prompt", "Usa inspect_page una sola vez y dime la referencia del encabezado. Solo lectura. Prueba "+str(i))
         start = perf_counter()
         page.press("#prompt", "Enter")
-        page.wait_for_selector("#send:disabled")
-        page.wait_for_selector("#send:enabled, .approval-card")
+        page.wait_for_selector("#stop")
+        page.wait_for_selector("#send:enabled, .approval-card", state="attached")
         elapsed = round((perf_counter()-start)*1000)
         text = page.locator("#messages").inner_text()
         read = "lectura de página" in text

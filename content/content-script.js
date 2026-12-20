@@ -1,38 +1,104 @@
 (()=>{if(globalThis.__iamikoContentScriptLoaded)return;globalThis.__iamikoContentScriptLoaded=true;const idToElement=new Map();let nextId=1;
-chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{if(message.type==="IAMIKO_PING"){sendResponse({ok:true});return;}if(message.type!=="IAMIKO_TOOL")return;runTool(message.name,message.args||{},message.blockDelete)
+chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{if(message.type==="IAMIKO_PING"){sendResponse({ok:true});return;}if(message.type!=="IAMIKO_TOOL")return;runTool(message.name,message.args||{},message.blockDelete,message.conversationId)
   .then(sendResponse,error=>sendResponse({ok:false,error:error.message}));
 return true;});
-async function runTool(name,args,blockDelete){
+async function runTool(name,args,blockDelete,conversationId){
+  if(name==="observe_result")return {ok:true,url:location.href,text:visibleText().slice(0,5000),gmail:gmailSearchState()};
   if(name==="inspect_page")return inspectPage(args.includeText!==false);
-  if(name==="click")return clickElement(args.elementId,blockDelete);
-  if(name==="fill")return fillElement(args.elementId,args.value);
+  if(name==="click")return clickElement(args.elementId,blockDelete,conversationId);
+  if(name==="fill")return fillElement(args.elementId,args.value,conversationId);
   if(name==="scroll")return scrollPage(args.direction);
   throw new Error(`Herramienta desconocida: ${name}`);
 }
-function inspectPage(includeText){idToElement.clear();nextId=1;const selector="a[href],button,input,textarea,select,[role='button'],[role='link'],[role='checkbox'],[contenteditable='true']";const elements=[...document.querySelectorAll(selector)].filter(isVisible).slice(0,150).map(describeElement);const text=includeText?visibleText().slice(0,12000):"";return{ok:true,title:document.title,url:location.href,text,elements,truncated:text.length>=12000};}
-function describeElement(element){const id=`iamiko-${nextId++}`;idToElement.set(id,element);return{id,role:element.getAttribute("role")||undefined,checked:element.matches("input[type=checkbox]")?element.checked:element.getAttribute("aria-checked")??undefined,tag:element.tagName.toLowerCase(),type:element.getAttribute("type")||undefined,text:accessibleName(element).slice(0,180),href:element.href?String(element.href).slice(0,300):undefined,value:element.matches("input:not([type=password]),textarea,select")?String(element.value||"").slice(0,180):undefined};}
+function inspectPage(includeText){idToElement.clear();nextId=1;const selector="a[href],button,input,textarea,select,[role='button'],[role='link'],[role='checkbox'],[contenteditable='true']";const elements=[...document.querySelectorAll(selector)].filter(isVisible).slice(0,150).map(describeElement);const text=includeText?visibleText().slice(0,12000):"";return{ok:true,title:document.title,url:location.href,text,elements,gmail:gmailSearchState(),truncated:text.length>=12000};}
+function describeElement(element){const id=`iamiko-${nextId++}`;idToElement.set(id,element);return{id,scope:gmailScope(element),role:element.getAttribute("role")||undefined,checked:element.matches("input[type=checkbox]")?element.checked:element.getAttribute("aria-checked")??undefined,tag:element.tagName.toLowerCase(),type:element.getAttribute("type")||undefined,text:accessibleName(element).slice(0,180),href:element.href?String(element.href).slice(0,300):undefined,value:element.matches("input:not([type=password]),textarea,select")?String(element.value||"").slice(0,180):undefined};}
 function notices(){
   return [...document.querySelectorAll('[role="alert"],[role="status"],[aria-live="polite"],[aria-live="assertive"]')]
     .filter(isVisible).map(node=>node.innerText?.trim().slice(0,300)).filter(Boolean);
 }
-async function clickElement(id,blockDelete){
+function gmailScope(el){
+  if(location.hostname!=="mail.google.com")return;
+  if(el.closest('tr.zA,[role="row"]'))return "row";
+  if(el.closest('form,[role="search"]'))return "search";
+  if(el.closest('[role="toolbar"]'))return "toolbar";
+  return "other";
+}
+function gmailSearchState(){
+  if(location.hostname!=="mail.google.com" || !location.hash.startsWith("#search/"))return;
+  const rows=[...document.querySelectorAll("tr.zA")].filter(isVisible);
+  return {rows:rows.length,selected:rows.filter(row=>row.matches(".x7,[aria-selected=true]") ||
+    row.querySelector('[role=checkbox][aria-checked=true],input:checked')).length};
+}
+function pressGmailButton(element){
+  const rect=element.getBoundingClientRect();
+  const opts={view:window,bubbles:true,cancelable:true,composed:true,detail:1,
+    clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2};
+  const hit=document.elementFromPoint(opts.clientX,opts.clientY);
+  if(!element.contains(hit))throw Error("El botón está cubierto. Inspecciona de nuevo.");
+  for(const type of ["mousedown","mouseup","click"]){
+    if(!element.isConnected || element.matches('[aria-disabled=true],:disabled'))break;
+    hit.dispatchEvent(new MouseEvent(type,{...opts,buttons:type==="mousedown"?1:0}));
+  }
+}
+async function clickElement(id,blockDelete,conversationId){
   const element=requiredElement(id);
   const label=accessibleName(element);
-  const destructive=/\b(borrar|eliminar|papelera|delete|trash)\b/i.test(label);
-  if(destructive && blockDelete)return {ok:false,repeatBlocked:true};
-  const before=new Set(notices());
+  const scope=gmailScope(element);
+  const before=gmailSearchState();
+  const clear=scope && /^(borrar búsqueda|borrar la búsqueda|clear search)$/i.test(label);
+  const folder=scope && element.matches("a,[role=link]") && /^(papelera|trash)$/i.test(label);
+  const destructive=!clear && !folder && /\b(borrar|eliminar|papelera|delete|trash)\b/i.test(label);
+  const bulk=before && destructive && /^(borrar|eliminar|delete|move to trash|mover a (la )?papelera)$/i.test(label);
+  const meta={control:label.slice(0,180)||element.tagName.toLowerCase(),scope,before,action:clear?"clear":folder?"folder":destructive?"delete":"click"};
+  if(destructive && blockDelete)return {...meta,ok:false,repeatBlocked:true};
+  if(bulk && (scope==="search" || (before.selected && scope==="row") || (!before.selected && scope!=="row")))
+    return {...meta,ok:false,error:"Comprueba la selección y usa Borrar en la barra superior, fuera del buscador y las filas."};
+  const previous=new Set(notices()),url=location.href;
   element.scrollIntoView({behavior:"instant",block:"center"});
+  await showPointer(element,conversationId);
+  if(!element.isConnected || !isVisible(element) || element.matches('[aria-disabled=true],:disabled') ||
+     url!==location.href || accessibleName(element)!==label || (bulk && before.selected!==gmailSearchState()?.selected))
+    return {...meta,ok:false,error:"El control o la selección cambió. Inspecciona de nuevo."};
   element.focus({preventScroll:true});
-  element.click();
-  const result={ok:true,destructive,message:`Se presionó ${label||element.tagName.toLowerCase()}. El clic por sí solo no confirma el resultado.`};
-  for(let i=0;i<(destructive?20:2);i++){
+  if(bulk && element.matches('[role=button]'))pressGmailButton(element);
+  else element.click();
+  const result={...meta,ok:true,destructive,message:"Clic enviado. Verifica el resultado."};
+  for(let i=0;i<(destructive?40:2);i++){
     await new Promise(resolve=>setTimeout(resolve,100));
-    const notice=notices().find(text=>!before.has(text));
-    if(notice)return {...result,notice};
+    const notice=notices().find(text=>!previous.has(text));
+    if(notice)result.notice=notice;
+    if(!bulk && notice)break;
+    if(bulk && notice && !/\b(no|error|failed|couldn.t)\b/i.test(notice) && /(?:mov(?:id\w*|ieron|ió)|envi(?:ad\w*|aron|ó)|traslad(?:ad\w*|aron|ó)|moved|sent).{0,70}(papelera|trash)/i.test(notice)){
+      result.verified=true;
+      break;
+    }
+  }
+  result.after=gmailSearchState();
+  if(bulk && !result.verified){
+    result.verified=false;
+    result.message="Gmail no confirmó el traslado. Revisa la búsqueda y posibles diálogos sin repetir el clic.";
   }
   return result;
 }
-function fillElement(id,value){const element=requiredElement(id);if(!element.matches("input,textarea,select,[contenteditable='true']"))throw new Error("El elemento no admite texto.");const type=(element.getAttribute("type")||"").toLowerCase();if(["password","hidden","file"].includes(type))throw new Error("Este tipo de campo está protegido.");element.scrollIntoView({behavior:"smooth",block:"center"});element.focus({preventScroll:true});if(element.isContentEditable)element.textContent=String(value);else{const prototype=element instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:element instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype;const setter=Object.getOwnPropertyDescriptor(prototype,"value")?.set;setter?setter.call(element,String(value)):element.value=String(value);}element.dispatchEvent(new Event("input",{bubbles:true}));element.dispatchEvent(new Event("change",{bubbles:true}));return{ok:true,message:`Se rellenó ${accessibleName(element)||element.tagName.toLowerCase()}.`};}
+async function fillElement(id,value,conversationId){const element=requiredElement(id);if(!element.matches("input,textarea,select,[contenteditable='true']"))throw new Error("El elemento no admite texto.");const type=(element.getAttribute("type")||"").toLowerCase();if(["password","hidden","file"].includes(type))throw new Error("Este tipo de campo está protegido.");element.scrollIntoView({behavior:"instant",block:"center"});await showPointer(element,conversationId);element.focus({preventScroll:true});if(element.isContentEditable)element.textContent=String(value);else{const prototype=element instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:element instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype;const setter=Object.getOwnPropertyDescriptor(prototype,"value")?.set;setter?setter.call(element,String(value)):element.value=String(value);}element.dispatchEvent(new Event("input",{bubbles:true}));element.dispatchEvent(new Event("change",{bubbles:true}));return{ok:true,message:`Se rellenó ${accessibleName(element)||element.tagName.toLowerCase()}.`};}
+async function showPointer(element,conversationId){
+  const rect=element.getBoundingClientRect();
+  const marker=document.createElement("div");
+  marker.style.cssText=`position:fixed;left:${Math.max(0,Math.min(innerWidth-24,rect.left+rect.width/2))}px;top:${Math.max(0,Math.min(innerHeight-24,rect.top+rect.height/2))}px;z-index:2147483647;pointer-events:none;filter:drop-shadow(0 2px 3px #0009)`;
+  const shadow=marker.attachShadow({mode:"closed"});
+  const arrow=document.createElement("span");
+  arrow.style.cssText="display:block;color:white;background:#d65c20;border-radius:50%;padding:5px;font:900 20px Arial";
+  arrow.textContent="➤";
+  shadow.append(arrow);
+  document.documentElement.append(marker);
+  try{await new Promise(resolve=>setTimeout(resolve,350));}finally{marker.remove();}
+  if(conversationId){
+    const run=await chrome.runtime.sendMessage({type:"CHECK_ACTION",conversationId});
+    if(!run?.active)throw Error("Tarea detenida.");
+    const panel=await chrome.runtime.sendMessage({source:"IAMIKO_AGENT",conversationId,type:"RUN_ACTIVE"});
+    if(!panel?.active)throw Error("Tarea detenida.");
+  }
+}
 function scrollPage(direction){const moves={up:-Math.round(innerHeight*.8),down:Math.round(innerHeight*.8)};if(direction==="top")scrollTo({top:0,behavior:"smooth"});else if(direction==="bottom")scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"});else if(direction in moves)scrollBy({top:moves[direction],behavior:"smooth"});else throw new Error("Dirección inválida.");return{ok:true,direction};}
 function requiredElement(id){const element=idToElement.get(id);if(!element?.isConnected)throw new Error("El elemento cambió o ya no existe. Vuelve a inspeccionar la página.");return element;}
 function isVisible(element){const style=getComputedStyle(element),rect=element.getBoundingClientRect();return style.visibility!=="hidden"&&style.display!=="none"&&rect.width>0&&rect.height>0;}

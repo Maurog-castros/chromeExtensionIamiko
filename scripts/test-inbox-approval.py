@@ -1,3 +1,4 @@
+from goal_fixture import mock_goals
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os, tempfile
@@ -48,18 +49,19 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
         window.prompts=0;
         chrome.runtime.onMessage.addListener(m=>{if(m.type==='APPROVAL_REQUIRED')window.prompts++});
     }""")
+    mock_goals(worker,"read")
     panel.fill("#prompt","Busca y selecciona en la bandeja de prueba")
     panel.press("#prompt","Enter")
     panel.click(".approve")
     page.get_by_text("Buscado").wait_for(timeout=4000)
     assert page.locator("input").input_value()=="GitHub"
-    panel.locator(".tool-card").nth(3).wait_for()
+    worker.evaluate("""async()=>{while(!self.resumeTest)await new Promise(resolve=>setTimeout(resolve,20))}""")
     other=ctx.new_page()
     other.route("https://other.test/",lambda r:r.fulfill(content_type="text/html",body="<body style='height:5000px'>Otra</body>"))
     other.goto("https://other.test/")
     other.bring_to_front()
     worker.evaluate("self.resumeTest()")
-    panel.wait_for_selector("#send:enabled, .approval-card")
+    panel.wait_for_selector("#send:enabled, .approval-card", state="attached")
     print("Confirmaciones:",panel.evaluate("window.prompts"))
     assert panel.evaluate("window.prompts")==1
     panel.get_by_text("Terminado",exact=True).wait_for()

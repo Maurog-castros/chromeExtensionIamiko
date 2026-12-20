@@ -1,3 +1,4 @@
+from goal_fixture import mock_goals
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import tempfile
@@ -25,6 +26,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
         return new Response('data: '+JSON.stringify({choices:[{delta}]})+'\n\ndata: [DONE]\n\n');
       };
     }""")
+    mock_goals(worker,"read")
     panel = ctx.new_page()
     panel.set_default_timeout(4000)
     panel.goto(worker.url.split("/background")[0]+"/sidepanel/sidepanel.html")
@@ -37,7 +39,7 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
         panel.wait_for_selector(".approval-actions")
         panel.clock.fast_forward(46000)
         panel.click(".approval-actions "+choice)
-        panel.wait_for_selector("#send:enabled")
+        panel.wait_for_selector("#send:enabled", state="attached")
 
     send()
     decide(".approve")

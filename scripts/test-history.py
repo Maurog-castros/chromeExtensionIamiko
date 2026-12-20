@@ -1,3 +1,4 @@
+from goal_fixture import mock_goals
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import tempfile
@@ -14,12 +15,13 @@ with sync_playwright() as p, tempfile.TemporaryDirectory(ignore_cleanup_errors=T
  c,w,a,url=launch()
  w.evaluate("""async ()=>{await chrome.storage.local.set({conversation:{messages:[{role:'user',content:'Inventario Odoo 20'},{role:'assistant',content:'Aurora'}]},settings:{token:'fake',baseUrl:'https://example.test',model:'test'}})
  self.fetch=async(u,o)=>{self.last=JSON.parse(o.body).messages.slice(1);return new Response('data: '+JSON.stringify({choices:[{delta:{content:'Listo'}}]})+'\\n\\ndata: [DONE]\\n\\n')}}""")
+ mock_goals(w,"chat")
  a.goto(url)
  a.get_by_text('Aurora').wait_for()
  def send(msg):
   a.fill('#prompt',msg)
   a.press('#prompt','Enter')
-  a.wait_for_selector('#send:enabled')
+  a.wait_for_selector('#send:enabled', state="attached")
  a.click('#newChat')
  send('Resumen de estado del proyecto')
  assert len(w.evaluate('self.last'))==1
