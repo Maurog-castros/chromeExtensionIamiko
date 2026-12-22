@@ -26,4 +26,7 @@
 
 .tab-context[hidden] { display: none; }
 
+#updateCard { flex:none; margin:10px 12px 0; }
+#updateCard button:disabled { opacity:.5; cursor:default; }
+
 .welcome:empty { min-height: 100%; }

@@ -30,7 +30,6 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 | Permission | Type | Justification |
 |---|---|---|
-| alarms | Comprueba la versión local al cerrar el panel en instalaciones de desarrollo. |
 | sidePanel | permissions | Mantiene el chat visible junto a la página durante tareas de varios pasos. |
 | storage | permissions | Guarda localmente configuración, token e historial reciente. |
 | tabs | permissions | Identifica la pestaña activa y muestra su título y URL como contexto. |

@@ -17,5 +17,5 @@ with ZipFile(out,"w",ZIP_DEFLATED) as archive:
         archive.write(file)
 with ZipFile(out) as archive:
     assert archive.testzip() is None
-    assert {"manifest.json","background/local-update.js","background/completion.js","shared/LICENSE.deepseek"}.issubset(archive.namelist())
+    assert {"manifest.json","sidepanel/update.js","background/completion.js","shared/LICENSE.deepseek"}.issubset(archive.namelist())
 print(out)

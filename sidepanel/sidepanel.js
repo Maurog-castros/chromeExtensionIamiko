@@ -1,4 +1,4 @@
-import{DEFAULT_SETTINGS}from"../shared/protocol.js";const state={conversationId:null,messages:[],running:false,streamNode:null};const $=selector=>document.querySelector(selector),messagesEl=$("#messages"),promptEl=$("#prompt");
+import{DEFAULT_SETTINGS}from"../shared/protocol.js";import{checkForUpdate}from"./update.js";const state={conversationId:null,messages:[],running:false,streamNode:null};const $=selector=>document.querySelector(selector),messagesEl=$("#messages"),promptEl=$("#prompt");
 async function openSettings(){
   const dialog = $("#settingsDialog");
   if(!$("#exportLog")){
@@ -263,5 +263,9 @@ async function initialize(){
   selectChat(current,false);
   await loadSettings();
   await refreshTab();
+  checkForUpdate(()=>state.running).catch(error=>{
+    console.warn("Update check failed:",error.message);
+    $("#extensionVersion").textContent+=" · No se pudo comprobar si hay actualizaciones";
+  });
 }
 initialize();

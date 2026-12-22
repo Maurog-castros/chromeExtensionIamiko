@@ -4,7 +4,7 @@
   "version": "0.4.3",
   "description": "Chatea con IAmiko y realiza tareas asistidas en el navegador.",
   "minimum_chrome_version": "116",
-  "permissions": ["sidePanel", "storage", "tabs", "scripting", "alarms", "nativeMessaging"],
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "nativeMessaging"],
   "host_permissions": ["https://ia.iamiko.cl/*", "http://*/*", "https://*/*"],
   "background": {"service_worker": "background/service-worker.js", "type": "module"},
   "action": {"default_title": "Abrir IAmiko"},

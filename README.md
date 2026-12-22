@@ -68,19 +68,17 @@ Para distribuir la extensión incluye solamente manifest.json, background, conte
 
 Chrome instalado desde la Web Store usa el canal de Google. Para desarrollo en Windows, clona https://github.com/Maurog-castros/chromeExtensionIamiko.git en una carpeta dedicada y carga esa carpeta en chrome://extensions con el modo desarrollador activado. Si ya estaba cargada, pulsa Recargar una vez tras instalar la versión 0.2.0. Mantén la misma ruta para conservar el identificador de la extensión.
 
-Con Git y PowerShell 7 instalados, ejecuta desde el clon:
+Con Git y Python instalados, ejecuta desde el clon y recarga la extensión:
 
 ```powershell
-pwsh -NoProfile -File scripts/install-updater.ps1
+python scripts/activity-host.py --install
 ```
 
-La tarea de Windows «IAmiko Browser - GitHub Releases» consulta cada hora el último release estable del repositorio. Solo avanza main por fast-forward al commit de la etiqueta publicada si hay un ZIP de la versión y el árbol está limpio. No actualiza instalaciones extraídas directamente del ZIP. El registro local se guarda en %LOCALAPPDATA%\IAmikoBrowserUpdater\latest.log. La tarea usa una copia del script de actualización. Para cambiar esa copia vuelve a ejecutar el instalador.
+Cada vez que se abre el panel lateral, la extensión consulta el último release estable. Si hay una versión nueva pregunta si quieres actualizar. «Ahora no» descarta el aviso hasta la próxima apertura. No hay tareas programadas ni consultas en segundo plano.
 
-Cada cinco minutos la extensión de desarrollo compara su versión con la del manifiesto local. Se recarga cuando el panel lateral está cerrado. Si un sitio estaba abierto durante la actualización, recarga la pestaña antes de usar las herramientas. Para suspender las descargas ejecuta:
+Al aceptar, el componente local avanza main por fast-forward al commit de la etiqueta publicada y la extensión se recarga. Requiere un ZIP de la versión en el release, la rama main y ningún cambio sin confirmar en archivos versionados. Si algo lo impide, el aviso indica el motivo. Si la carpeta ya contiene otra versión, por ejemplo tras un git pull, el panel ofrece recargar. No actualiza instalaciones extraídas directamente del ZIP. Si un sitio estaba abierto durante la actualización, recarga la pestaña antes de usar las herramientas.
 
-```powershell
-Disable-ScheduledTask -TaskName 'IAmiko Browser - GitHub Releases'
-```
+Prueba el flujo con python scripts/test-host-update.py y python scripts/test-update.py.
 
 Para publicar, actualiza las versiones de manifest.json y package.json, documenta los cambios en RELEASE.md, integra los cambios en main y sube la etiqueta vX.Y.Z correspondiente. GitHub Actions ejecuta las pruebas unitarias y publica el ZIP en Releases.
 
