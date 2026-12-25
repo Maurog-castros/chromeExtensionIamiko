@@ -6,7 +6,7 @@ export async function complete(url, options, onText, idleMs = 25000) {
   let reader;
   try {
     const response = await guard.next({next: () => fetch(url, {...options, signal:guard.signal})});
-    if (!response.ok) throw new Error("API IAmiko (" + response.status + ")");
+    if (!response.ok) throw Object.assign(new Error("API IAmiko (" + response.status + ")"), {status:response.status});
     if (!response.body) throw new Error("La API no devolvió una respuesta legible.");
     reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     const source = {next: async () => {

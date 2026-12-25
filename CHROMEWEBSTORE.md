@@ -35,7 +35,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 | tabs | permissions | Identifica la pestaña activa y muestra su título y URL como contexto. |
 | scripting | permissions | Inserta el controlador local que lee y opera la página solo después de conceder acceso. |
 | https://ia.iamiko.cl/* | host_permissions | Envía solicitudes de chat al gateway IAmiko. |
-| http://*/*, https://*/* | host_permissions | Permite inspeccionar y ejecutar únicamente las acciones que el usuario solicita y aprueba en páginas web. |
+| `<all_urls>` | host_permissions | Permite inspeccionar y ejecutar únicamente las acciones que el usuario solicita y aprueba en páginas web. |
 
 ## Privacy & Data Use
 

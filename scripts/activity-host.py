@@ -7,6 +7,7 @@ import re
 import struct
 import subprocess
 import sys
+from threading import Timer
 from urllib.request import Request, urlopen
 import winreg
 from datetime import date
@@ -24,7 +25,7 @@ def origin(folder):
     return f"chrome-extension://{ident}/"
 
 
-def install():
+def install(engine=None):
     folder = Path(__file__).resolve().parents[1]
     host = ROOT / "host"
     host.mkdir(parents=True, exist_ok=True)
@@ -33,6 +34,12 @@ def install():
     launcher = host / "activity.cmd"
     launcher.write_text(f'@echo off\n@"{sys.executable}" -I -u "%~dp0activity.py" "%~1"\n', encoding="ascii")
     (host / "checkout.txt").write_text(str(folder), encoding="utf8")
+    engine = Path(engine) if engine else folder.parent / "Stockfish/src/stockfish.exe"
+    if engine.is_file():
+        (host / "engine.txt").write_text(str(engine.resolve()), encoding="utf8")
+        print("Motor:", engine.resolve())
+    else:
+        print("Sin motor de ajedrez. Compílalo con python scripts/build-stockfish.py")
     manifest = host / "activity.json"
     manifest.write_text(json.dumps(dict(name=NAME, description="IAmiko local activity",
         path=str(launcher), type="stdio", allowed_origins=[
@@ -118,6 +125,56 @@ def update(entry, checkout, caller):
         return {"update": "error", "message": str(error)}
 
 
+FEN = re.compile(r"([1-8pnbrqkPNBRQK]+/){7}[1-8pnbrqkPNBRQK]+ [wb] (-|K?Q?k?q?) (-|[a-h][36]) \d{1,3} \d{1,4}")
+
+
+def analyze(engine, fen, movetime=1500, lines=3):
+    """Run one bounded UCI search. The FEN is matched whole so it cannot carry other commands."""
+    if not isinstance(fen, str) or not FEN.fullmatch(fen):
+        raise ValueError("La posición no es válida.")
+    movetime, lines = max(100, min(int(movetime), 5000)), max(1, min(int(lines), 5))
+    process = subprocess.Popen([str(engine)], cwd=Path(engine).parent, stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf8",
+        creationflags=subprocess.CREATE_NO_WINDOW)
+    watchdog = Timer(movetime / 1000 + 15, process.kill)
+    watchdog.start()
+    try:
+        name, depth, found = "Stockfish", 0, {}
+        process.stdin.write(f"uci\nsetoption name Threads value 2\nsetoption name Hash value 64\n"
+            f"setoption name MultiPV value {lines}\nposition fen {fen}\ngo movetime {movetime}\n")
+        process.stdin.flush()
+        for row in process.stdout:
+            if row.startswith("id name "):
+                name = row[8:].strip()
+            elif row.startswith("bestmove"):
+                process.stdin.write("quit\n")
+                process.stdin.flush()
+                return {"name": name, "depth": depth, "lines": [found[k] for k in sorted(found)]}
+            elif match := re.match(r"info depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+) (?!lowerbound|upperbound).*? pv (.+)", row):
+                depth = int(match[1])
+                found[int(match[2])] = {match[3]: int(match[4]), "pv": match[5].split()}
+        raise RuntimeError("El motor se cerró sin responder. Comprueba su red con python scripts/build-stockfish.py")
+    finally:
+        watchdog.cancel()
+        if process.poll() is None:
+            try:
+                process.wait(2)
+            except subprocess.TimeoutExpired:
+                process.kill()
+        process.stdin.close()
+        process.stdout.close()
+
+
+def chess(entry):
+    try:
+        config = Path(__file__).with_name("engine.txt")
+        if not config.exists():
+            raise RuntimeError("No hay motor configurado. Compila Stockfish y repite la instalación del componente.")
+        return analyze(config.read_text("utf8"), entry.get("fen"), entry.get("movetime", 1500), entry.get("lines", 3))
+    except Exception as error:
+        return {"error": str(error)}
+
+
 def send(reply):
     data = json.dumps(reply, separators=(",", ":")).encode()
     sys.stdout.buffer.write(struct.pack("<I", len(data)) + data)
@@ -144,6 +201,9 @@ def serve():
             checkout = Path(Path(__file__).with_name("checkout.txt").read_text("utf8"))
             send(update(entry, checkout, sys.argv[1] if len(sys.argv) > 1 else ""))
             continue
+        if entry.get("type") == "chess-engine":
+            send(chess(entry))
+            continue
         fields = "time version run event request control tool ok ms action scope verified notice denied".split()
         row = {k: entry[k] for k in fields if k in entry and isinstance(entry[k], (str, int, float))}
         for key in ("before", "after", "gmail"):
@@ -156,4 +216,4 @@ def serve():
 
 
 if __name__ == "__main__":
-    install() if sys.argv[1:] == ["--install"] else serve()
+    install(*sys.argv[2:3]) if sys.argv[1:2] == ["--install"] else serve()

@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>Chess.com</title>
+<!-- Recorte del DOM y de los valores de wc-chess-board.game capturados en chess.com el 2026-12-25 (/analysis, tablero girado) -->
+<div id="board-layout-player-top" class="board-layout-player board-layout-top"><div class="player-component player-top"><div class="player-tagline"><div class="cc-text-medium-bold cc-user-username-component cc-user-username-white" data-user-block-part="username" data-test-element="user-tagline-username">White</div></div></div></div>
+<wc-chess-board class="board flipped">
+  <div class="piece br square-88"></div>
+  <div class="piece wn square-63"></div>
+  <div class="piece wb square-14"></div>
+  <div class="piece bk square-58"></div>
+  <div class="piece bq square-48"></div>
+  <div class="piece bb square-38"></div>
+  <div class="piece wp square-54"></div>
+  <div class="piece br square-18"></div>
+  <div class="piece bp square-87"></div>
+  <div class="piece bp square-77"></div>
+  <div class="piece bp square-67"></div>
+  <div class="piece square-57 bb"></div>
+  <div class="piece bp square-47"></div>
+  <div class="piece bp square-37"></div>
+  <div class="piece bp square-27"></div>
+  <div class="piece bp square-55"></div>
+  <div class="piece wp square-82"></div>
+  <div class="piece wp square-72"></div>
+  <div class="piece wp square-62"></div>
+  <div class="piece bp square-16"></div>
+  <div class="piece wp square-42"></div>
+  <div class="piece wp square-32"></div>
+  <div class="piece wp square-22"></div>
+  <div class="piece wp square-12"></div>
+  <div class="piece bn square-36"></div>
+  <div class="piece square-71 wk"></div>
+  <div class="piece square-61 wr"></div>
+  <div class="piece bn square-66"></div>
+  <div class="piece wq square-41"></div>
+  <div class="piece wb square-31"></div>
+  <div class="piece wn square-21"></div>
+  <div class="piece wr square-11"></div>
+</wc-chess-board>
+<div id="board-layout-player-bottom" class="board-layout-player board-layout-bottom"><div class="player-component player-bottom"><div class="player-tagline"><div class="cc-text-medium-bold cc-user-username-component cc-user-username-white" data-user-block-part="username" data-test-element="user-tagline-username">Black</div></div></div></div>
+<wc-move-list class="analysis-view-movelist move-list chessboard-pkg-move-list-component">
+  <div data-node="0-0" class="node white-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">e4 </span></div>
+  <div data-node="0-1" class="node black-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">e5 </span></div>
+  <div data-node="0-2" class="node white-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Nf3 </span></div>
+  <div data-node="0-3" class="node black-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Nc6 </span></div>
+  <div data-node="0-4" class="node white-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Bb5 </span></div>
+  <div data-node="0-5" class="node black-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">a6 </span></div>
+  <div data-node="0-6" class="node white-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Ba4 </span></div>
+  <div data-node="0-7" class="node black-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Nf6 </span></div>
+  <div data-node="0-8" class="node white-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">O-O </span></div>
+  <div data-node="0-9" class="node black-move main-line-ply"> <span class="node-highlight-content offset-for-annotation-icon">Be7 </span></div>
+</wc-move-list>
+<script>
+const values = {"getFEN": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 4 6", "isGameOver": false, "getResult": "*", "getVariant": "chess", "getMode": {"name": "analysis"}, "getHistorySANs": ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7"], "getHeaders": {"White": "?", "Black": "?", "Result": "*"}};
+document.querySelector("wc-chess-board").game = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, () => value]));
+</script>

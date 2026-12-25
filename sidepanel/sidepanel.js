@@ -87,7 +87,7 @@ function armRecovery() {
 function setStatus(text){
   clearTimeout(recoveryTimer);
   if(state.running)armRecovery();
-$("#status").hidden=!text;$("#statusText").textContent=text||"";$("#stop").hidden=!state.running;$("#send").hidden=state.running;$("#send").disabled=$("#history").disabled=$("#newChat").disabled=state.running;}function resizePrompt(){promptEl.style.height="auto";promptEl.style.height=`${Math.min(promptEl.scrollHeight,130)}px`;}function scrollDown(){messagesEl.scrollTop=messagesEl.scrollHeight;}function toolLabel(name){return({inspect_page:"lectura de página",analyze_chess:"análisis de ajedrez",navigate:"navegación",click:"clic",fill:"relleno",scroll:"desplazamiento"})[name]||name;}
+$("#status").hidden=!text;$("#statusText").textContent=text||"";$("#stop").hidden=!state.running;$("#send").hidden=state.running;$("#send").disabled=$("#history").disabled=$("#newChat").disabled=state.running;}function resizePrompt(){promptEl.style.height="auto";promptEl.style.height=`${Math.min(promptEl.scrollHeight,130)}px`;}function scrollDown(){messagesEl.scrollTop=messagesEl.scrollHeight;}function toolLabel(name){return({inspect_page:"lectura de página",analyze_chess:"análisis de ajedrez",screenshot:"captura de pantalla",navigate:"navegación",click:"clic",fill:"relleno",scroll:"desplazamiento"})[name]||name;}
 const drawer = $("#drawer"), search = $("#search"), list = $("#chats");
 const storage = chrome.storage.local;
 const chats = new Map();

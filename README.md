@@ -46,36 +46,24 @@ Usa sesiones abiertas de Mi Kanban y GitHub. IAmiko recibe el contexto de la sol
 
 ## Análisis de ajedrez en Chess.com
 
-Cuando estás en una partida de ajedrez en chess.com, IAmiko puede analizar la posición y recomendarte mejores jugadas.
+`analyze_chess` lee las piezas, el FEN, el turno, los jugadores y las jugadas de chess.com y evalúa la posición con Stockfish en tu equipo. Es de solo lectura y no requiere aprobación.
 
-### Funcionalidades
+Funciona en el tablero de análisis, en partidas terminadas, contra bots y en partidas en curso. Entrega la posición, el motor y la captura en cualquier estado.
 
-- **Detección automática**: La extensión detecta cuando estás en chess.com y hay una partida activa
-- **Extracción del tablero**: Lee la posición actual del tablero (piezas y FEN si está disponible)
-- **Información de jugadores**: Extrae nombres, ratings y tiempo restante
-- **Historial de movimientos**: Obtiene todos los movimientos realizados en la partida
-- **Análisis y recomendaciones**: El agente puede analizar la posición y sugerir mejores jugadas
+La lectura se hace en [background/chess.js](background/chess.js). Usa la posición que publica el tablero de la página y la compara con las piezas visibles. Si chess.com deja de publicarla, reconstruye el FEN con las piezas y la jugada seleccionada, y avisa que el enroque y la captura al paso son estimados. Si no puede saber el turno, no consulta el motor.
 
-### Uso
+### Instalar el motor en Windows
 
-1. Abre una partida en [chess.com](https://www.chess.com)
-2. Abre el panel lateral de IAmiko
-3. Pregunta sobre la partida, por ejemplo:
-   - "¿Cuál es la mejor jugada aquí?"
-   - "Analiza mi posición"
-   - "¿Qué estrategia debo seguir?"
-   - "Explícame los errores de esta partida"
+Requiere el código de Stockfish en una carpeta vecina llamada `Stockfish`, Visual Studio Build Tools con C++ y un procesador con AVX2 y BMI2.
 
-### Herramienta disponible
+```powershell
+python scripts/build-stockfish.py
+python scripts/activity-host.py --install
+```
 
-La extensión incluye la herramienta `analyze_chess` que extrae:
-- Estado del tablero (piezas en cada casilla)
-- Notación FEN de la posición (si está disponible)
-- Nombres y ratings de los jugadores
-- Tiempo restante en el reloj
-- Historial completo de movimientos
+El primer comando compila `src/stockfish.exe` e indica qué archivo de red falta y de dónde descargarlo. El segundo registra el motor en el componente local. Para usar otro ejecutable agrega su ruta después de `--install`. Recarga la extensión al terminar.
 
-Esta herramienta es de solo lectura y no requiere aprobación.
+Prueba el flujo con `python scripts/test-chess.py`. Usa DOM capturado de chess.com, Stockfish real y respuestas de IA simuladas.
 
 ## Seguridad
 

@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Chess.com</title>
+<!-- Recorte del DOM y de los valores de wc-chess-board.game capturados en chess.com el 2026-12-25 (/game/live/100474888935) -->
+<div id="board-layout-player-top" class="board-layout-player board-layout-top"><div class="player-component player-top"><div class="player-tagline"><div class="cc-text-medium-bold cc-user-username-component cc-user-username-white" data-user-block-part="username" data-test-element="user-tagline-username">Opponent</div></div></div><div class="clock-component clock-top clock-black"><span class="clock-time-monospace" role="timer">1:29</span></div></div>
+<wc-chess-board class="board">
+  <div class="piece wn square-63"></div>
+  <div class="piece square-78 bk"></div>
+  <div class="piece wp square-83"></div>
+  <div class="piece wp square-44"></div>
+  <div class="piece wp square-54"></div>
+  <div class="piece square-38 br"></div>
+  <div class="piece bp square-75"></div>
+  <div class="piece br square-18"></div>
+  <div class="piece wr square-26"></div>
+  <div class="piece square-77 bb"></div>
+  <div class="piece bp square-67"></div>
+  <div class="piece square-57 bq"></div>
+  <div class="piece bp square-36"></div>
+  <div class="piece bp square-56"></div>
+  <div class="piece bp square-86"></div>
+  <div class="piece wp square-72"></div>
+  <div class="piece wp square-62"></div>
+  <div class="piece square-32 wq"></div>
+  <div class="piece square-71 wk"></div>
+  <div class="piece wb square-61"></div>
+  <div class="piece square-31 wr"></div>
+</wc-chess-board>
+<div id="board-layout-player-bottom" class="board-layout-player board-layout-bottom"><div class="player-component player-bottom"><div class="player-tagline"><div class="cc-text-medium-bold cc-user-username-component cc-user-username-white" data-user-block-part="username" data-test-element="user-tagline-username">Player</div></div></div><div class="clock-component clock-bottom clock-white"><span class="clock-time-monospace" role="timer">2:28</span></div></div>
+<script>
+const values = {"getFEN": "r1r3k1/4qpb1/1Rp1p2p/6p1/3PP3/5N1P/2Q2PP1/2R2BK1 b - - 0 26", "isGameOver": true, "getResult": "1-0", "getVariant": "chess", "getMode": {"name": "observing"}, "getHistorySANs": ["Nf3", "Nf6", "b3", "g6", "Bb2", "Bg7", "d4", "O-O", "e3", "d5", "c4", "c6", "Bd3", "Bg4", "Nbd2", "Nbd7", "Qc2", "e6", "h3", "Bxf3", "Nxf3", "a5", "a3", "Re8", "O-O", "Qc7", "Rfc1", "h6", "Rab1", "Qb8", "b4", "axb4", "axb4", "dxc4", "Bxc4", "Nd5", "b5", "N7b6", "bxc6", "bxc6", "Bf1", "Rc8", "e4", "Ne7", "Bc3", "Qc7", "Bb4", "g5", "Bxe7", "Qxe7", "Rxb6"], "getHeaders": {"White": "Hikaru", "Black": "Snowflake", "Result": "1-0", "WhiteElo": "3321", "BlackElo": "2926"}};
+document.querySelector("wc-chess-board").game = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, () => value]));
+</script>
