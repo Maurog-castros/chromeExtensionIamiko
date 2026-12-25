@@ -1,3 +1,7 @@
+## IAmiko Browser Agent 0.6.0
+
+Análisis de ajedrez con Stockfish local. Entrega posición, motor y captura en cualquier estado: análisis, partidas terminadas, contra bots y en curso.
+
 ## IAmiko Browser Agent 0.3.2
 
 El flujo de tableros busca repositorios en una pestaña separada, completa Detalles y verifica lo guardado. El chat detecta lecturas repetidas sin cambios.
