@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import base64, json, os, struct, subprocess, sys
 
 root = Path(__file__).resolve().parents[1]
+extension = os.environ.get("IAMIKO_EXTENSION_ROOT", root)
 engine = Path(os.environ.get("IAMIKO_ENGINE", root.parent / "Stockfish/src/stockfish.exe"))
 spec = spec_from_file_location("host", root / "scripts/activity-host.py")
 host = module_from_spec(spec)
@@ -55,7 +56,7 @@ MOCK = r"""([kind, tool, rejectImage]) => {
 
 with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as profile:
     ctx = p.chromium.launch_persistent_context(profile, channel="chromium", headless=True,
-        args=[f"--disable-extensions-except={root}", f"--load-extension={root}"])
+        args=[f"--disable-extensions-except={extension}", f"--load-extension={extension}"])
     worker = (ctx.service_workers or [ctx.wait_for_event("serviceworker")])[0]
     page = ctx.pages[0]
     fixture = {"name": "analysis"}

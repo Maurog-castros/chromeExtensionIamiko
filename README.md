@@ -103,6 +103,20 @@ Prueba el flujo con python scripts/test-host-update.py y python scripts/test-upd
 
 Para publicar, actualiza las versiones de manifest.json y package.json, documenta los cambios en RELEASE.md, integra los cambios en main y sube la etiqueta vX.Y.Z correspondiente. GitHub Actions ejecuta las pruebas unitarias y publica el ZIP en Releases.
 
+## Copia con puente Desktop
+
+Si Chrome carga iamiko-desktop/out/chrome-agent, esa carpeta es una copia separada y no recibe los commits de este repositorio. Para sincronizarla en cada versión, instala los hooks una vez por clon:
+
+```powershell
+python scripts/sync-desktop.py --install-hook
+```
+
+Tras cada commit o merge en main que cambie la versión de manifest.json, el hook fusiona los archivos confirmados con la copia, conserva sus parches propios (puente Desktop, recarga automática y permiso alarms) y reinstala el componente local si cambió. Para sincronizar sin cambiar de versión, ejecuta python scripts/sync-desktop.py.
+
+Antes de escribir guarda un ZIP de la copia en output. Si un archivo tiene conflictos, no modifica nada e indica cuál. El commit sincronizado queda en .iamiko-sync dentro de la copia. Si falta ese archivo, indica el commit de origen con --base. Con el panel cerrado, la extensión se recarga sola en unos cinco minutos cuando cambia la versión. Con el panel abierto, usa Recargar en chrome://extensions.
+
+Prueba el flujo con python scripts/test-sync-desktop.py.
+
 ## Diagnóstico local
 
 En Configurar acceso, Descargar registro de actividad guarda iamiko-log.json con los últimos 500 eventos del chat de la extensión. Cada turno tiene un identificador, versión, hora, pasos, herramientas y resultados técnicos. En Gmail se registra la zona del control, la acción, los recuentos de filas y selección y la confirmación del traslado. El registro incluye la solicitud original en texto plano y el nombre accesible de cada control pulsado (hasta 180 caracteres). Ambos pueden contener datos privados. No se registran por separado los valores rellenados ni el contenido completo de la página. Las herramientas invocadas directamente por el puente Desktop no pasan por este registro.
