@@ -1,3 +1,9 @@
+## IAmiko Browser Agent 0.7.0
+
+Al preguntar por la página, el chat muestra una miniatura de la pestaña que estás viendo antes de explicar lo que ve y qué puede hacer. El modelo recibe la misma captura, que incluye todo lo visible en la pestaña. Las conversaciones generales no envían capturas y, si el modelo no acepta imágenes, responde leyendo la página. Las miniaturas se guardan con el chat mediante el permiso unlimitedStorage.
+
+Si el modelo responde sin leer la página y falta evidencia, el reintento le exige usar una herramienta.
+
 ## IAmiko Browser Agent 0.6.1
 
 El planificador usa los mensajes anteriores del chat. Avisar de la jugada del rival ya no se trata como una modificación pendiente y el análisis de ajedrez se muestra aunque quede un objetivo sin verificar.
