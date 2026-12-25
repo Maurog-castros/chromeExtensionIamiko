@@ -6,6 +6,7 @@ Extensión Chrome Manifest V3 para conversar con `ia.iamiko.cl` y ejecutar tarea
 
 - Envía con Enter o con Enviar al escribir. Shift+Enter agrega una línea. El cuadrado Detener tarea cancela la respuesta y los pasos pendientes del chat. Las acciones ya enviadas pueden completarse.
 - Contexto estructurado de la página activa (URL, título, texto y controles interactivos).
+- Miniatura de la pestaña visible en el chat al preguntar por la página.
 - Herramientas para investigar, desplazarse, navegar, hacer clic y rellenar formularios.
 - Un indicador visual muestra durante un instante el control que recibe un clic o texto.
 - Una confirmación inicial por chat y pestaña para las acciones que modifican la página.
@@ -29,6 +30,16 @@ npm run check
 ```
 
 La API predeterminada es `https://ia.iamiko.cl/vscode/v1` y utiliza el modelo `auto-vscode`. Ambos valores se pueden cambiar desde la configuración avanzada del panel.
+
+## Captura de la página visible
+
+Al enviar una solicitud que necesita el navegador, el panel muestra una miniatura de la pestaña que estás viendo, con su título. El modelo recibe la misma captura, de hasta 1280 píxeles de ancho, y luego explica lo que ve y qué puede hacer. El planificador decide si la solicitud trata de la página. En una conversación general la captura se descarta sin mostrarla ni enviarla.
+
+La captura se toma al enviar el mensaje, antes de planificar, y fija la pestaña de la tarea. Si cambias de pestaña mientras se toma o la página no se puede capturar, el chat lo avisa y el agente continúa con la lectura de texto. Lo mismo ocurre si el modelo no acepta imágenes. Tras una acción que modifica la página, la captura deja de enviarse porque ya no la representa.
+
+Las miniaturas se guardan con el chat en Chrome y se borran al eliminarlo. No se incluyen en el registro de actividad. El permiso unlimitedStorage evita que llenen los 10 MB del historial. La captura incluye todo lo visible en la pestaña, también datos privados.
+
+La lógica está en [background/capture.js](background/capture.js). Prueba el flujo con python scripts/test-capture.py.
 
 ## Completar tableros de Mi Kanban
 
@@ -67,7 +78,7 @@ Prueba el flujo con `python scripts/test-chess.py`. Usa DOM capturado de chess.c
 
 ## Seguridad
 
-En el chat general, la primera herramienta de cada tarea fija la pestaña de destino. Si cambias de pestaña, la tarea continúa en la original. Al cerrar la pestaña original la tarea se detiene. Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
+En el chat general, la pestaña visible al enviar el mensaje queda fijada como destino. Si no es una página web, la fija la primera herramienta. Si cambias de pestaña, la tarea continúa en la original. Al cerrar la pestaña original la tarea se detiene. Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
 
 ## Control de espera y pruebas de rendimiento
 

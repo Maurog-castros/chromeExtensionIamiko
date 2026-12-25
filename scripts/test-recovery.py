@@ -20,7 +20,7 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     page.press("#prompt", "Enter")
     page.wait_for_selector("#stop")
     page.wait_for_timeout(250)
-    page.clock.fast_forward(46000)
+    page.clock.fast_forward(121000)
     page.get_by_text("Se perdió el contacto", exact=False).wait_for()
     page.wait_for_selector("#send:enabled", state="attached")
     print("PASS panel recovery")

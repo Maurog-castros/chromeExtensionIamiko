@@ -51,8 +51,8 @@ function stopTask(){
 function bindEvents(){
   $("#stop").addEventListener("click",stopTask);
   $("#composer").addEventListener("submit",async event=>{event.preventDefault();await sendPrompt(promptEl.value);});promptEl.addEventListener("keydown",async event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();await sendPrompt(promptEl.value);}});promptEl.addEventListener("input",resizePrompt);$("#openSettings").addEventListener("click",openSettings);$("#closeSettings").addEventListener("click",()=>$("#settingsDialog").close());$("#settingsForm").addEventListener("submit",saveSettings);$("#newChat").addEventListener("click",()=>selectChat(null));document.querySelectorAll(".suggestion").forEach(button=>button.addEventListener("click",()=>sendPrompt(button.dataset.prompt)));chrome.runtime.onMessage.addListener(handleAgentEvent);chrome.tabs.onActivated.addListener(refreshTab);chrome.tabs.onUpdated.addListener((tabId,change)=>{if(change.title||change.url||change.status==="complete")refreshTab();});}
-async function sendPrompt(rawText){const text=rawText.trim();if(!text||state.running)return;const{settings=DEFAULT_SETTINGS}=await chrome.storage.local.get("settings");if(state.running)return;if(!settings.token){$("#settingsDialog").showModal();return;}state.running=true;state.conversationId=crypto.randomUUID();setStatus("Pensando…");promptEl.value="";resizePrompt();state.messages.push({role:"user",content:text});appendMessage("user",text);state.streamNode=null;persistConversation();try{const response=await chrome.runtime.sendMessage({type:"CHAT_START",chatId:current.id,conversationId:state.conversationId,messages:state.messages.slice(-40)});if(!response?.ok)finishWithError(response?.error||"No se pudo iniciar el chat.");}catch(error){finishWithError(error.message);}}
-function handleAgentEvent(message,sender,respond){if(message.source!=="IAMIKO_AGENT"||message.conversationId!==state.conversationId)return;if(message.type==="RUN_ACTIVE"){respond({active:state.running});return;}if(message.type==="TEXT_DELTA"){if(!state.streamNode)setStatus("Respondiendo…");armRecovery();state.streamNode||=appendMessage("assistant","");state.streamNode.textContent+=message.text;scrollDown();}else if(message.type==="PLAN")appendTool("Plan de trabajo · "+message.text);else if(message.type==="PAGE_NOTICE")appendTool("Aviso de la página: "+message.text);else if(message.type==="STATUS")setStatus(message.message);else if(message.type==="TOOL_STARTED"){saveIntermediate();setStatus("Usando "+toolLabel(message.name)+"…");appendTool(`Usando ${toolLabel(message.name)}…`);}else if(message.type==="APPROVAL_REQUIRED")showApproval(message);else if(message.type==="DONE")finishRun(message.message);else if(message.type==="ERROR")finishWithError(message.message);}
+async function sendPrompt(rawText){const text=rawText.trim();if(!text||state.running)return;const{settings=DEFAULT_SETTINGS}=await chrome.storage.local.get("settings");if(state.running)return;if(!settings.token){$("#settingsDialog").showModal();return;}state.running=true;state.conversationId=crypto.randomUUID();setStatus("Pensando…");promptEl.value="";resizePrompt();state.messages.push({role:"user",content:text});appendMessage("user",text);state.streamNode=null;persistConversation();try{const response=await chrome.runtime.sendMessage({type:"CHAT_START",chatId:current.id,conversationId:state.conversationId,messages:state.messages.filter(m=>m.role!=="capture").slice(-40)});if(!response?.ok)finishWithError(response?.error||"No se pudo iniciar el chat.");}catch(error){finishWithError(error.message);}}
+function handleAgentEvent(message,sender,respond){if(message.source!=="IAMIKO_AGENT"||message.conversationId!==state.conversationId)return;if(message.type==="RUN_ACTIVE"){respond({active:state.running});return;}if(message.type==="TEXT_DELTA"){if(!state.streamNode)setStatus("Respondiendo…");armRecovery();state.streamNode||=appendMessage("assistant","");state.streamNode.textContent+=message.text;scrollDown();}else if(message.type==="PLAN")appendTool("Plan de trabajo · "+message.text);else if(message.type==="CAPTURE")showCapture(message);else if(message.type==="PAGE_NOTICE")appendTool("Aviso de la página: "+message.text);else if(message.type==="STATUS")setStatus(message.message);else if(message.type==="TOOL_STARTED"){saveIntermediate();setStatus("Usando "+toolLabel(message.name)+"…");appendTool(`Usando ${toolLabel(message.name)}…`);}else if(message.type==="APPROVAL_REQUIRED")showApproval(message);else if(message.type==="DONE")finishRun(message.message);else if(message.type==="ERROR")finishWithError(message.message);}
 function showApproval(message){saveIntermediate();setStatus("Esperando tu aprobación");clearTimeout(recoveryTimer);const card=document.createElement("section");card.className="approval-card";const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="Acción solicitada";const summary=document.createElement("p");summary.textContent=message.summary;const actions=document.createElement("div");actions.className="approval-actions";const reject=document.createElement("button");reject.textContent="Rechazar";const approve=document.createElement("button");approve.className="approve";approve.textContent="Aprobar";actions.append(reject,approve);const scope=document.createElement("p");
   scope.textContent="Apruebas una vez para todo este chat en esta pestaña, incluso si cambia el sitio. El permiso dura hasta que reinicies Chrome o lo revoques en Configuración.";
   card.append(eyebrow,summary,scope,actions);messagesEl.append(card);scrollDown();
@@ -73,7 +73,34 @@ function finishRun(message){const content=message?.content||state.streamNode?.te
 function finishWithError(error){if(state.streamNode&&!state.streamNode.textContent)state.streamNode.remove();state.streamNode=null;state.running=false;state.conversationId=null;messagesEl.querySelector(".approval-card")?.remove();setStatus();appendTool(`Error: ${error}`,true);}
 function appendMessage(role,text){$("#welcome")?.remove();const node=document.createElement("article");node.className=`message ${role}`;node.textContent=text;messagesEl.append(node);scrollDown();return node;}
 function appendTool(text,error=false){const node=document.createElement("div");node.className="tool-card";const strong=document.createElement("strong");strong.textContent=error?"Atención: ":"Herramienta: ";node.append(strong,document.createTextNode(text));messagesEl.append(node);scrollDown();}
-function renderConversation(){messagesEl.innerHTML="";state.messages.filter(m=>["user","assistant"].includes(m.role)&&m.content).forEach(m=>appendMessage(m.role,m.content));}
+function renderConversation(){
+  messagesEl.innerHTML="";
+  for(const m of state.messages){
+    if(m.role==="capture")appendCapture(m);
+    else if(["user","assistant"].includes(m.role)&&m.content)appendMessage(m.role,m.content);
+  }
+}
+function showCapture({image,title,url,error}){
+  if(!image){appendTool("No pude mostrar la captura: "+error,true);return;}
+  saveIntermediate();
+  const capture={role:"capture",image,title,url};
+  state.messages.push(capture);
+  appendCapture(capture);
+  persistConversation();
+}
+function appendCapture({image,title,url}){
+  $("#welcome")?.remove();
+  const node=document.createElement("figure"),img=document.createElement("img"),caption=document.createElement("figcaption");
+  node.className="page-capture";
+  img.src=image;
+  img.alt="Captura de "+title;
+  img.onload=scrollDown;
+  caption.textContent="Estoy viendo: "+title;
+  caption.title=url;
+  node.append(img,caption);
+  messagesEl.append(node);
+  scrollDown();
+}
 async function refreshTab(){const response=await chrome.runtime.sendMessage({type:"GET_ACTIVE_TAB"}),tab=response?.tab;$("#tabLabel").textContent=tab?(tab.title||tab.url||"Sin título"):"No disponible";$("#tabContext").title=tab?.url||"";}
 async function loadSettings(){const{settings=DEFAULT_SETTINGS}=await chrome.storage.local.get("settings");$("#token").value=settings.token||"";$("#baseUrl").value=settings.baseUrl||DEFAULT_SETTINGS.baseUrl;$("#activeModel").textContent=$("#model").value=settings.model||DEFAULT_SETTINGS.model;}
 async function saveSettings(event){event.preventDefault();const settings={token:$("#token").value.trim(),baseUrl:$("#baseUrl").value.trim()||DEFAULT_SETTINGS.baseUrl,model:$("#model").value.trim()||DEFAULT_SETTINGS.model};await chrome.storage.local.set({settings});$("#activeModel").textContent=settings.model;$("#settingsDialog").close();}

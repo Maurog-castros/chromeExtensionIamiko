@@ -32,6 +32,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 |---|---|---|
 | sidePanel | permissions | Mantiene el chat visible junto a la página durante tareas de varios pasos. |
 | storage | permissions | Guarda localmente configuración, token e historial reciente. |
+| unlimitedStorage | permissions | Guarda las miniaturas de las páginas junto a cada chat sin agotar la cuota local. |
 | tabs | permissions | Identifica la pestaña activa y muestra su título y URL como contexto. |
 | scripting | permissions | Inserta el controlador local que lee y opera la página solo después de conceder acceso. |
 | https://ia.iamiko.cl/* | host_permissions | Envía solicitudes de chat al gateway IAmiko. |
@@ -39,7 +40,7 @@ IAmiko Browser Agent te acompaña mientras navegas para comprender páginas, inv
 
 ## Privacy & Data Use
 
-**Does the extension collect user data?** Yes. Los mensajes, URL activa, contenido solicitado y resultados de herramientas se transmiten a IAmiko para realizar la tarea. El token se guarda localmente. Los datos no se venden ni se usan para crédito.
+**Does the extension collect user data?** Yes. Los mensajes, URL activa, una captura de la pestaña visible cuando la solicitud trata de la página, contenido solicitado y resultados de herramientas se transmiten a IAmiko para realizar la tarea. El token se guarda localmente. Los datos no se venden ni se usan para crédito.
 
 ## Privacy Policy
 
