@@ -110,16 +110,16 @@ function analyzeChessPosition(){
   if(location.hostname!=="www.chess.com" && location.hostname!=="chess.com"){
     return {ok:false,error:"No estás en chess.com"};
   }
-  
+
   // Extraer información del tablero
   const boardInfo = extractChessBoard();
   const gameInfo = extractChessGameInfo();
   const moves = extractChessMoves();
-  
+
   if(!boardInfo && !gameInfo && moves.length===0){
     return {ok:false,error:"No se encontró una partida de ajedrez activa"};
   }
-  
+
   return {
     ok:true,
     board:boardInfo,
@@ -133,25 +133,25 @@ function extractChessBoard(){
   // Buscar el tablero de ajedrez
   const board = document.querySelector('cg-board, .board, [data-testid="board"]');
   if(!board) return null;
-  
+
   // Extraer piezas del tablero
   const pieces = board.querySelectorAll('piece, .piece');
   const position = {};
-  
+
   pieces.forEach(piece=>{
     const square = piece.getAttribute('square') || piece.dataset?.square;
-    const pieceType = piece.getAttribute('class')?.match(/piece\s+([a-z]+)/)?.[1] || 
+    const pieceType = piece.getAttribute('class')?.match(/piece\s+([a-z]+)/)?.[1] ||
                       piece.dataset?.piece || piece.getAttribute('data-piece');
-    
+
     if(square && pieceType){
       position[square] = pieceType;
     }
   });
-  
+
   // Buscar FEN en la página
   const fenElement = document.querySelector('[data-fen], .fen, [class*="fen"]');
   const fen = fenElement?.textContent?.trim() || fenElement?.dataset?.fen;
-  
+
   return {
     position: Object.keys(position).length > 0 ? position : null,
     fen: fen || null,
@@ -161,46 +161,46 @@ function extractChessBoard(){
 
 function extractChessGameInfo(){
   const info = {};
-  
+
   // Buscar nombres de jugadores
   const playerNames = document.querySelectorAll('[data-testid*="player"], .player-name, .component__player-name');
   if(playerNames.length >= 2){
     info.white = playerNames[0]?.textContent?.trim();
     info.black = playerNames[1]?.textContent?.trim();
   }
-  
+
   // Buscar ratings
   const ratings = document.querySelectorAll('[data-testid*="rating"], .player-rating, .component__player-rating');
   if(ratings.length >= 2){
     info.whiteRating = ratings[0]?.textContent?.trim();
     info.blackRating = ratings[1]?.textContent?.trim();
   }
-  
+
   // Buscar tiempo restante
   const clocks = document.querySelectorAll('[data-testid*="clock"], .clock-component, .clock');
   if(clocks.length > 0){
     info.clock = Array.from(clocks).map(el=>el.textContent?.trim()).filter(Boolean);
   }
-  
+
   // Buscar indicador de turno
   const turnIndicator = document.querySelector('[data-testid*="turn"], .turn-indicator');
   if(turnIndicator){
     info.turn = turnIndicator.textContent?.trim();
   }
-  
+
   return Object.keys(info).length > 0 ? info : null;
 }
 
 function extractChessMoves(){
   const moves = [];
-  
+
   // Buscar la lista de movimientos
   const moveList = document.querySelector('[data-testid*="move-list"], .move-list, .moves, .node');
   if(!moveList) return moves;
-  
+
   // Extraer movimientos
   const moveElements = moveList.querySelectorAll('[data-move], .move, .node, li');
-  
+
   moveElements.forEach((el,index)=>{
     const moveText = el.textContent?.trim() || el.dataset?.move;
     if(moveText && moveText.match(/^[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?[+#]?$/)){
@@ -210,6 +210,6 @@ function extractChessMoves(){
       });
     }
   });
-  
+
   return moves;
 }})();
