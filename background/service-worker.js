@@ -35,7 +35,8 @@ chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
   (async()=>{if(message.type==="CHAT_STOP" && sender.url?.startsWith(chrome.runtime.getURL("sidepanel/")))sendResponse(await stopRun(message.conversationId));else if(message.type==="CHAT_START")sendResponse(await startChat(message));else if(message.type==="APPROVAL_DECISION")sendResponse(await resolveApproval(message));else if(message.type==="GET_ACTIVE_TAB")sendResponse(await activeTabSummary());})().catch(error=>sendResponse({ok:false,error:error.message}));return true;
 });
 async function activeTabSummary(){const[tab]=await chrome.tabs.query({active:true,currentWindow:true});return{ok:true,tab:tab?{id:tab.id,title:tab.title||"",url:tab.url||""}:null};}
-async function startChat({conversationId,chatId,messages}){const id=conversationId||crypto.randomUUID();await chrome.storage.session.set({[`run:${id}`]:{messages,chatId:chatId || id,pending:null}});record(id,"REQUEST",{request:messages.at(-1)?.content});setTimeout(()=>runAgent(id).catch(error=>failRun(id,error)),25);return{ok:true,conversationId:id};}
+// Saved thumbnails belong to the chat history, not to the conversation with the model.
+async function startChat({conversationId,chatId,messages}){messages=messages.filter(m=>m.role!=="capture");const id=conversationId||crypto.randomUUID();await chrome.storage.session.set({[`run:${id}`]:{messages,chatId:chatId || id,pending:null}});record(id,"REQUEST",{request:messages.at(-1)?.content});setTimeout(()=>runAgent(id).catch(error=>failRun(id,error)),25);return{ok:true,conversationId:id};}
 function failRun(id, error) {
   emit(id,"ERROR",{message:error.message});
   chrome.storage.session.remove("run:"+id).catch(console.error);
