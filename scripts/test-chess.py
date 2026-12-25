@@ -112,6 +112,11 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     assert result["engine"]["lines"][0]["move"], result
     print("Partida en curso: OK")
 
+    # A goal misread as a modification must not hide a finished analysis.
+    answer, result, _ = ask("https://www.chess.com/game/live/1", "analysis", kind="write")
+    assert result["ok"] and "Recomendación final" in answer and "No pude verificar" in answer, answer
+    print("Objetivo mal clasificado: OK")
+
     answer, result, messages = ask("https://www.chess.com/analysis", "analysis", "screenshot")
     image = messages[-1][-1]["content"][1]["image_url"]["url"]
     assert answer == "Recomendación final" and result["ok"], (answer, result)

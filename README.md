@@ -85,6 +85,8 @@ Con IAMIKO_TOKEN en el entorno, node scripts/benchmark-iamiko.mjs mide cinco con
 
 Para distribuir la extensión incluye solamente manifest.json, background, content, shared y sidepanel. Nunca empaquetes el directorio de trabajo completo ni archivos .env.
 
+Con IAMIKO_TOKEN en el entorno, python scripts/test-chess-live.py mantiene un chat de cinco turnos sobre una partida simulada contra un bot, con el modelo y Stockfish reales. Consume la API.
+
 ## Actualizaciones desde GitHub Releases en Windows
 
 Chrome instalado desde la Web Store usa el canal de Google. Para desarrollo en Windows, clona https://github.com/Maurog-castros/chromeExtensionIamiko.git en una carpeta dedicada y carga esa carpeta en chrome://extensions con el modo desarrollador activado. Si ya estaba cargada, pulsa Recargar una vez tras instalar la versión 0.2.0. Mantén la misma ruta para conservar el identificador de la extensión.

@@ -16,10 +16,13 @@ async function evaluate(signal,instructions,data){
   catch{return null;}
 }
 
-export async function plan(request,signal){
+export async function plan(request,signal,messages=[]){
+  // Short follow-ups such as "mi oponente movió caballo" only make sense with the previous turns.
+  const conversation=messages.slice(0,-1).filter(m=>["user","assistant"].includes(m.role)&&typeof m.content==="string"&&m.content)
+    .slice(-6).map(({role,content})=>({role,content:content.slice(0,600)}));
   const data=await evaluate(signal,
-    'Planifica resultados finales verificables, uno por cada objetivo independiente. No incluyas pasos intermedios. Esquema {"goals":[{"goal":"resultado y criterio","kind":"write"}]}. Usa write para modificar datos o formularios, read para consultar o navegar y chat solo si no requiere navegador. Conserva todos los filtros y el alcance.',
-    {request});
+    'Planifica resultados finales verificables, uno por cada objetivo independiente. No incluyas pasos intermedios. Esquema {"goals":[{"goal":"resultado y criterio","kind":"write"}]}. Usa write para modificar datos o formularios, read para consultar o navegar y chat solo si no requiere navegador. Conserva todos los filtros y el alcance. conversation es solo contexto para entender request: no replanifiques lo ya respondido. Si el usuario informa de algo que ya ocurrió, como una jugada de su rival, no hay nada que registrar ni modificar: el objetivo es la ayuda que espera ahora, por ejemplo leer la posición actual y recomendar su siguiente jugada, con kind read.',
+    {request,conversation});
   const goals=data?.goals;
   if(!Array.isArray(goals)||!goals.length||goals.some(g=>!g?.goal?.trim?.()||!["write","read","chat"].includes(g.kind)))
     return [{goal:request,kind:"write",done:false}];

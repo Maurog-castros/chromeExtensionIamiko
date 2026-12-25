@@ -95,7 +95,7 @@ async function continueRun(conversationId, key, run, decision,signal) {
   if(!run.goals){
     run.request=run.messages.at(-1).content;
     emit(conversationId,"STATUS",{message:"Planificando…"});
-    run.goals=await plan(run.request,signal);
+    run.goals=await plan(run.request,signal,run.messages);
     signal.throwIfAborted();
     if(run.goals.every(g=>g.kind==="chat"))record(conversationId,"PLAN",{request:progress()});
     if(run.goals.some(g=>g.kind!=="chat"))emit(conversationId,"PLAN",{text:progress()});
@@ -118,7 +118,11 @@ async function continueRun(conversationId, key, run, decision,signal) {
           continue;
         }
         if(run.denied)assistant.content="Rechazado";
-        else if(!ok)assistant.content="No pude verificar todos los resultados.\n"+progress();
+        else if(!ok){
+          // Without clicks or edits, a completed chess analysis stays useful even if the goal was misread.
+          const analysis=!run.changed && run.evidence?.some(e=>e.name==="analyze_chess");
+          assistant.content=(analysis?assistant.content+"\n\n":"")+"No pude verificar todos los resultados.\n"+progress();
+        }
         await chrome.storage.session.remove(key);
         emit(conversationId, "DONE", {message: assistant});
         return;

@@ -1,3 +1,7 @@
+## IAmiko Browser Agent 0.6.1
+
+El planificador usa los mensajes anteriores del chat. Avisar de la jugada del rival ya no se trata como una modificación pendiente y el análisis de ajedrez se muestra aunque quede un objetivo sin verificar.
+
 ## IAmiko Browser Agent 0.6.0
 
 Análisis de ajedrez con Stockfish local. Entrega posición, motor y captura en cualquier estado: análisis, partidas terminadas, contra bots y en curso.

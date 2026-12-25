@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {observe,applyProof} from "../background/goals.js";
+import {plan,observe,applyProof} from "../background/goals.js";
 
 test("Una escritura requiere evidencia posterior y una cita real por objetivo",()=>{
   const run={goals:[{kind:"write"},{kind:"write"}]};
@@ -13,6 +13,24 @@ test("Una escritura requiere evidencia posterior y una cita real por objetivo",(
   proof.checks[0].id=3;
   applyProof(run,proof);
   assert.deepEqual(run.goals.map(g=>g.done),[true,false]);
+});
+test("El planificador recibe la conversación previa y no la solicitud repetida",async t=>{
+  const {fetch,chrome}=globalThis;
+  t.after(()=>Object.assign(globalThis,{fetch,chrome}));
+  let sent;
+  globalThis.chrome={storage:{local:{get:async()=>({settings:{token:"x",baseUrl:"https://example.test"}})}}};
+  globalThis.fetch=async(_,options)=>{
+    sent=JSON.parse(JSON.parse(options.body).messages[1].content);
+    const content=JSON.stringify({goals:[{goal:"Recomendar jugada",kind:"read"}]});
+    return new Response("data: "+JSON.stringify({choices:[{delta:{content}}]})+"\n\ndata: [DONE]\n\n");
+  };
+  const messages=[{role:"user",content:"ayúdame, soy las negras"},{role:"assistant",content:"Juega e5. "+"x".repeat(2000)},
+    {role:"tool",content:"{}"},{role:"user",content:"mi oponente movió caballo"}];
+  const goals=await plan("mi oponente movió caballo",new AbortController().signal,messages);
+  assert.deepEqual(goals,[{goal:"Recomendar jugada",kind:"read",done:false}]);
+  assert.equal(sent.request,"mi oponente movió caballo");
+  assert.deepEqual(sent.conversation.map(m=>m.role),["user","assistant"]);
+  assert.ok(sent.conversation[1].content.length<=600);
 });
 test("La selección y el traslado tienen evidencias distintas",()=>{
   const run={goals:[{kind:"write"},{kind:"write"},{kind:"read"}]};
