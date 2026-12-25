@@ -44,6 +44,39 @@ El agente consulta los tableros activos de kanban.maurocastro.cl. Para cada tít
 
 Usa sesiones abiertas de Mi Kanban y GitHub. IAmiko recibe el contexto de la solicitud y hasta 700 caracteres del README visible o la descripción del repositorio al redactar un texto faltante. El registro local incluye el nombre del tablero y su estado. La verificación compara los dos campos en Detalles tras recargar. Ante un bloqueo, el tablero queda pendiente sin repetir el guardado. La comprobación de persistencia no certifica la exactitud editorial del texto generado.
 
+## Análisis de ajedrez en Chess.com
+
+Cuando estás en una partida de ajedrez en chess.com, IAmiko puede analizar la posición y recomendarte mejores jugadas.
+
+### Funcionalidades
+
+- **Detección automática**: La extensión detecta cuando estás en chess.com y hay una partida activa
+- **Extracción del tablero**: Lee la posición actual del tablero (piezas y FEN si está disponible)
+- **Información de jugadores**: Extrae nombres, ratings y tiempo restante
+- **Historial de movimientos**: Obtiene todos los movimientos realizados en la partida
+- **Análisis y recomendaciones**: El agente puede analizar la posición y sugerir mejores jugadas
+
+### Uso
+
+1. Abre una partida en [chess.com](https://www.chess.com)
+2. Abre el panel lateral de IAmiko
+3. Pregunta sobre la partida, por ejemplo:
+   - "¿Cuál es la mejor jugada aquí?"
+   - "Analiza mi posición"
+   - "¿Qué estrategia debo seguir?"
+   - "Explícame los errores de esta partida"
+
+### Herramienta disponible
+
+La extensión incluye la herramienta `analyze_chess` que extrae:
+- Estado del tablero (piezas en cada casilla)
+- Notación FEN de la posición (si está disponible)
+- Nombres y ratings de los jugadores
+- Tiempo restante en el reloj
+- Historial completo de movimientos
+
+Esta herramienta es de solo lectura y no requiere aprobación.
+
 ## Seguridad
 
 En el chat general, la primera herramienta de cada tarea fija la pestaña de destino. Si cambias de pestaña, la tarea continúa en la original. Al cerrar la pestaña original la tarea se detiene. Las herramientas de lectura pueden ejecutarse automáticamente. Una sola aprobación permite navegar, hacer clic, rellenar campos y desplazar la página en todos los mensajes del mismo chat y pestaña, incluso si cambia el sitio. El permiso se guarda en la sesión de Chrome y se puede revocar desde el engranaje. La extensión no opera en páginas internas de Chrome (`chrome://`), en Chrome Web Store ni en otras páginas protegidas.
