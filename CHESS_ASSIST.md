@@ -27,11 +27,13 @@ La extensión detectará automáticamente que estás en chess.com y ejecutará `
 
 ### Uso explícito
 
-También puedes invocar la herramienta directamente desde el chat:
+Para seguir una partida, escribe una sola vez en el chat:
 
 ```
 /chess_auto_assist
 ```
+
+Mantén abierto el panel. Cuando identifica tu color, el asistente espera al rival y propone una jugada por cada posición nueva de tu turno. Cambiar de pestaña pausa el seguimiento. Para finalizar, pulsa **Detener tarea**. El seguimiento también termina al cerrar el panel, cambiar de partida o finalizar la partida. En análisis o si no puede identificar tu color, ofrece una sola recomendación.
 
 ## Características
 

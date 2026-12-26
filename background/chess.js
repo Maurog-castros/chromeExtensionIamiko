@@ -123,7 +123,7 @@ export function interpret(raw) {
   const moves = raw.game?.moves?.length ? raw.game.moves : raw.moves;
   const turn = fen ? fen.split(" ")[1] : null;
   return {
-    ok:true, status, fen,
+    ok:true, status, fen, over:raw.game?.over === true,
     fenSource: fen ? (fromPage ? "página" : "piezas visibles; enroque y captura al paso son estimados") : null,
     turn: COLORS[turn] || null,
     position: squares(drawn),
@@ -209,7 +209,11 @@ export async function analyzeChess(tab, signal) {
 }
 
 // Asistente de partida: miniatura en el chat, color y turno del usuario y mejor jugada de Stockfish.
-export async function chessAutoAssist(tab, signal, showCapture) {
+export function playerColor(data) {
+  return data.you || Object.keys(data.players).find(color => data.players[color].name?.toLowerCase() === USERNAME) || null;
+}
+
+export async function chessAutoAssist(tab, signal, showCapture, position) {
   if (!isChessUrl(tab.url)) return {ok:false, error:"La pestaña no está en chess.com. Abre una partida primero."};
   let view;
   // La posición se lee del tablero, así que un fallo de captura no impide el análisis.
@@ -218,7 +222,7 @@ export async function chessAutoAssist(tab, signal, showCapture) {
   signal?.throwIfAborted();
   showCapture(view);
 
-  const data = await readPosition(tab.id, signal);
+  const data = position || await readPosition(tab.id, signal);
   if (!data.ok) return {ok:false, error:data.error};
   const mine = Object.keys(data.players).find(color => data.players[color].name?.toLowerCase() === USERNAME) || null;
   const myColor = data.you || mine;

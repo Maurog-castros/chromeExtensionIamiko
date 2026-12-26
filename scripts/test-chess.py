@@ -73,9 +73,11 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
 
     views, shown = [], []
 
-    def ask(url, name, tool="analyze_chess", kind="read", reject=False):
+    def ask(url, name, tool="analyze_chess", kind="read", reject=False, direct=False):
         fixture["name"] = name
         page.goto(url)
+        if direct == "watch":
+            page.evaluate("document.querySelector('wc-chess-board').game.getPlayingAs = () => 1")
         worker.evaluate(MOCK, [kind, tool, reject])
         panel = ctx.new_page()
         panel.goto(base + "/sidepanel/sidepanel.html")
@@ -85,8 +87,29 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
           if (m.source === "IAMIKO_AGENT" && m.type === "APPROVAL_REQUIRED") setTimeout(() => document.querySelector(".approval-card .approve").click(), 50);
           if (m.source === "IAMIKO_AGENT" && ["DONE", "ERROR"].includes(m.type)) window.done = m.message.content || m.message;
         }); }""")
-        panel.evaluate("""() => { const box = document.querySelector("#prompt"); box.value = "¿Mejor jugada?";
-          box.dispatchEvent(new Event("input", {bubbles:true})); document.querySelector("#send").click(); }""")
+        panel.evaluate("""direct => { const box = document.querySelector("#prompt"); box.value = direct ? "/chess_auto_assist" : "¿Mejor jugada?";
+          box.dispatchEvent(new Event("input", {bubbles:true})); document.querySelector("#send").click(); }""", direct)
+        if direct == "watch":
+            def wait_panel(condition):
+                for _ in range(80):
+                    if panel.evaluate(condition):
+                        return
+                    panel.wait_for_timeout(100)
+                raise AssertionError((condition, panel.evaluate("window.done"), panel.locator("#statusText").text_content()))
+            def change(suffix):
+                page.evaluate("fen => { document.querySelector('wc-chess-board').game.getFEN = () => fen; }", RUY.split()[0]+" "+suffix)
+            def count():
+                return worker.evaluate("self.engineCalls.filter(e => e.type === 'chess-engine').length")
+            wait_panel("window.views?.length === 1")
+            panel.wait_for_timeout(1700)
+            assert count() == 1
+            change("b kq - 5 6")
+            wait_panel("document.querySelector('#statusText').textContent.includes('rival')")
+            assert count() == 1
+            change("w kq - 6 7")
+            wait_panel("document.querySelector('#statusText').textContent.includes('tu jugada') && window.views.length === 2")
+            assert count() == 2
+            page.evaluate("document.querySelector('wc-chess-board').game.isGameOver = () => true")
         for _ in range(100):
             answer = panel.evaluate("window.done")
             if answer:
@@ -96,6 +119,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         shown[:] = panel.locator(".page-capture img").evaluate_all("images => images.map(i => i.src)")
         panel.close()
         messages = worker.evaluate("self.bodies")
+        if direct:
+            return answer, None, messages
         result = next(json.loads(m["content"]) for m in messages[-1] if m["role"] == "tool")
         return answer, result, messages
 
@@ -147,3 +172,15 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     _, result, _ = ask("https://www.chess.com/game/live/100474888935", "finished", "chess_auto_assist")
     assert result["ok"] and result["players"]["blancas"]["name"] == "Hikaru", result
     print("Asistente en partida terminada: OK")
+
+    worker.evaluate("async () => { self.engineCalls=[]; await chrome.storage.local.remove('settings'); }")
+    answer, _, messages = ask("https://www.chess.com/game/live/1", "analysis", direct=True)
+    assert "Mejor jugada propuesta" in answer and not messages, answer
+    assert len(views) == 1 and shown[-1:] == views
+    assert worker.evaluate("self.engineCalls.filter(e => e.type === 'chess-engine').length") == 1
+    print("/chess_auto_assist OK")
+
+    worker.evaluate("self.engineCalls=[]")
+    answer, _, messages = ask("https://www.chess.com/game/123", "analysis", direct="watch")
+    assert "Partida terminada" in answer and not messages, answer
+    print("Seguimiento de dos turnos: OK")
