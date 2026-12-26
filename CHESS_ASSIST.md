@@ -1,0 +1,70 @@
+# Asistente Automático de Ajedrez para chess.com
+
+## Funcionalidad
+
+La extensión IAmiko ahora incluye un asistente automático para partidas en chess.com que:
+
+1. **Captura screenshot** de la partida actual
+2. **Identifica el usuario** "maurocastros" y determina si juega con blancas o negras
+3. **Detecta si es el turno** del usuario
+4. **Analiza la posición** con el motor Stockfish local
+5. **Propone la mejor jugada** basada en el análisis del motor
+6. **Pregunta al usuario** si el agente IAmiko debe ejecutar el movimiento o si lo hará manualmente
+
+## Cómo usar
+
+### Activación automática
+
+Cuando estés jugando en chess.com con la extensión IAmiko abierta, simplemente:
+
+1. Abre el sidepanel de la extensión
+2. Escribe un prompt relacionado con tu partida, por ejemplo:
+   - "¿Qué debo jugar?"
+   - "Analiza mi posición"
+   - "Dame una recomendación"
+
+La extensión detectará automáticamente que estás en chess.com y ejecutará `chess_auto_assist`.
+
+### Uso explícito
+
+También puedes invocar la herramienta directamente desde el chat:
+
+```
+/chess_auto_assist
+```
+
+## Características
+
+- **Reconocimiento de usuario**: Identifica automáticamente el username "maurocastros"
+- **Detección de color**: Determina si juegas con blancas o negras
+- **Detección de turno**: Identifica cuándo es tu turno de jugar
+- **Análisis con Stockfish**: Usa el motor local para evaluar la posición
+- **Propuesta de jugada**: Sugiere la mejor jugada con evaluación numérica
+- **Interacción**: Pregunta si quieres que el agente ejecute la jugada o la hagas tú
+
+## Requisitos
+
+- Extension IAmiko instalada y activa
+- Motor Stockfish local ejecutándose (ver `scripts/activity-host.py`)
+- Cuenta de chess.com con username "maurocastros"
+- Partida en curso o análisis en chess.com
+
+## Flujo de trabajo
+
+```
+1. Usuario abre partida en chess.com
+2. Usuario abre sidepanel de IAmiko
+3. Usuario solicita análisis o recomendación
+4. Extension captura screenshot de la partida
+5. Extension identifica posición, turno y jugador
+6. Motor Stockfish analiza la posición
+7. Extension propone mejor jugada
+8. Usuario decide quién ejecuta la jugada
+```
+
+## Notas técnicas
+
+- La captura se muestra automáticamente en el chat
+- El análisis incluye evaluación numérica y variantes
+- La mejor jugada se basa en el análisis de Stockfish
+- El usuario puede aprobar o rechazar la ejecución automática

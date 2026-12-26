@@ -1,4 +1,17 @@
 // Lectura de partidas de chess.com y consulta al motor local.
+import {captureTab} from "./capture.js";
+
+// Helper para mostrar captura en el chat
+function showCapture(conversationId, run, capture) {
+  if (capture.image) run.image = capture.image;
+  // El evento CAPTURE se emite desde el service-worker
+  chrome.runtime.sendMessage({
+    source: "IAMIKO_AGENT",
+    conversationId,
+    type: "CAPTURE",
+    ...capture
+  }).catch(()=>{});
+}
 
 const NAMES = {p:"peón", n:"caballo", b:"alfil", r:"torre", q:"dama", k:"rey"};
 const COLORS = {w:"blancas", b:"negras"};
@@ -195,6 +208,58 @@ export async function readPosition(tabId, signal) {
   return data;
 }
 
+// Captura screenshot de la partida y extrae datos del usuario maurocastros
+export async function captureChessScreenshot(tabId) {
+  const [screenshot] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: async () => {
+      const board = document.querySelector("wc-chess-board");
+      if (!board) return null;
+
+      // Buscar usuario maurocastros en la página
+      const usernameElements = [
+        ...document.querySelectorAll('[data-test-element="user-tagline-username"]'),
+        ...document.querySelectorAll('[class*="username"], [data-username]')
+      ];
+
+      let myUsername = null;
+      let myColor = null;
+
+      for (const el of usernameElements) {
+        const name = el.textContent.trim();
+        if (name === "maurocastros") {
+          myUsername = name;
+          // Determinar color: si está en el panel inferior es blancas, si está en el superior es negras
+          const rect = el.getBoundingClientRect();
+          const boardRect = board.getBoundingClientRect();
+          myColor = rect.bottom < boardRect.top + boardRect.height / 2 ? "negras" : "blancas";
+          break;
+        }
+      }
+
+      // Determinar si es mi turno
+      const clockTop = document.querySelector(".clock-time-monospace")?.textContent?.trim();
+      const clockBottom = document.querySelectorAll(".clock-time-monospace")[1]?.textContent?.trim();
+      const isMyTurn = clockTop && clockBottom ? true : null;
+
+      return {
+        hasBoard: true,
+        username: myUsername,
+        color: myColor,
+        isMyTurn,
+        boardPosition: {
+          top: board.getBoundingClientRect().top,
+          left: board.getBoundingClientRect().left,
+          width: board.getBoundingClientRect().width,
+          height: board.getBoundingClientRect().height
+        }
+      };
+    }
+  });
+
+  return screenshot.result;
+}
+
 export async function analyzeChess(tab, signal) {
   if (!isChessUrl(tab.url)) return {ok:false, error:"La pestaña no está en chess.com."};
   const data = await readPosition(tab.id, signal);
@@ -202,4 +267,125 @@ export async function analyzeChess(tab, signal) {
   data.engine = data.fen ? await askEngine(data.fen) : {error:"falta saber a quién le toca jugar."};
   signal?.throwIfAborted();
   return {...data, url:tab.url, summary:summarize(data)};
+}
+
+// Función principal para asistente automático de ajedrez
+export async function chessAutoAssist(tab, signal, conversationId, run) {
+  if (!isChessUrl(tab.url)) {
+    return {
+      ok: false,
+      error: "La pestaña actual no está en chess.com. Abre una partida primero."
+    };
+  }
+
+  // 1. Capturar screenshot de la partida
+  const screenshot = await captureTab(tab);
+  signal?.throwIfAborted();
+
+  // Mostrar screenshot en el chat
+  if (run && conversationId) {
+    showCapture(conversationId, run, screenshot);
+  }
+
+  // 2. Leer posición y datos del tablero
+  const positionData = await readPosition(tab.id, signal);
+  if (!positionData.ok) {
+    return { ok: false, error: positionData.error };
+  }
+
+  // 3. Interpretar datos
+  const interpreted = interpret(positionData);
+  if (!interpreted.ok) {
+    return { ok: false, error: interpreted.error };
+  }
+
+  // 4. Identificar usuario maurocastros
+  const myUsername = "maurocastros";
+  const isMyUsername = interpreted.players.blancas?.name === myUsername ||
+                       interpreted.negras?.name === myUsername;
+
+  // Determinar qué color juega maurocastros
+  const myColor = interpreted.you;
+
+  // 5. Determinar si es mi turno
+  const isMyTurn = interpreted.turn === (myColor === "blancas" ? "w" : "b");
+
+  // 6. Analizar con motor Stockfish si es mi turno
+  let engineAnalysis = null;
+  let bestMove = null;
+
+  if (isMyTurn && interpreted.fen) {
+    engineAnalysis = await askEngine(interpreted.fen);
+    signal?.throwIfAborted();
+
+    if (engineAnalysis.ok && engineAnalysis.lines && engineAnalysis.lines.length > 0) {
+      // La primera línea es la mejor jugada
+      bestMove = engineAnalysis.lines[0];
+    }
+  }
+
+  // 7. Preparar resumen completo
+  const result = {
+    ok: true,
+    url: tab.url,
+    username: myUsername,
+    isMyUsername,
+    myColor,
+    isMyTurn,
+    position: interpreted.position,
+    fen: interpreted.fen,
+    players: interpreted.players,
+    moves: interpreted.moves,
+    status: interpreted.status,
+    engine: engineAnalysis,
+    bestMove,
+    message: `Asistente de ajedrez activado. Captura tomada. ${isMyTurn && bestMove ? 'Mejor jugada propuesta. ¿Ejecuto el movimiento?' : ''}`
+  };
+
+  return result;
+}
+
+// Construir resumen legible del asistente de ajedrez
+function buildChessAssistSummary({interpreted, engineAnalysis, bestMove, isMyTurn, myColor}) {
+  const lines = [];
+
+  // Información básica
+  lines.push(`🎯 Asistente de Ajedrez - chess.com`);
+  lines.push(`Partida: ${interpreted.status}`);
+  lines.push(`Blancas: ${interpreted.players.blancas?.name || "Desconocido"} (${interpreted.players.blancas?.rating || "?"})`);
+  lines.push(`Negras: ${interpreted.players.negras?.name || "Desconocido"} (${interpreted.players.negras?.rating || "?"})`);
+  lines.push(`Tú juegas con: ${myColor || "no se pudo determinar"}`);
+  lines.push(`Turno actual: ${interpreted.turn || "no determinado"}`);
+
+  // Estado del turno
+  if (isMyTurn) {
+    lines.push(`✅ ¡Es tu turno!`);
+
+    if (bestMove) {
+      lines.push(``);
+      lines.push(`♟️  MEJOR JUGADA PROPUESTA:`);
+      lines.push(`   ${bestMove.move}`);
+      lines.push(`   Evaluación: ${bestMove.evaluation}`);
+      lines.push(`   Continúa: ${bestMove.continuation || "sin continuación"}`);
+      lines.push(``);
+      lines.push(`🤖 ¿Quieres que el agente IAmiko ejecute esta jugada o la harás tú manualmente?`);
+    } else if (engineAnalysis?.error) {
+      lines.push(``);
+      lines.push(`⚠️  Motor no disponible: ${engineAnalysis.error}`);
+    }
+  } else {
+    lines.push(`⏳ No es tu turno - espera a que tu oponente mueva`);
+  }
+
+  // Información del motor
+  if (engineAnalysis && engineAnalysis.lines && engineAnalysis.lines.length > 0) {
+    lines.push(``);
+    lines.push(`🔬 Análisis del motor ${engineAnalysis.name} (profundidad ${engineAnalysis.depth}):`);
+    engineAnalysis.lines.forEach((line, i) => {
+      const prefix = i === 0 ? "⭐ Mejor:" : `   Opción ${i + 1}:`;
+      lines.push(`${prefix} ${line.move} [${line.uci}] - ${line.evaluation}`);
+    });
+  }
+
+  return lines.join("\n");
 }
