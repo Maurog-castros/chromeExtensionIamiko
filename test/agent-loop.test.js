@@ -53,7 +53,7 @@ globalThis.fetch=async(_,options)=>{
     }
   }else{
     const data=JSON.parse(body.messages[1].content);
-    const line=data.evidence?.flatMap(e=>e.lines).find(([,text])=>text===NOTICE);
+    const line=data.evidence?.flatMap(e=>e.lines).find(([,text])=>text===NOTICE||text.startsWith("Opción 1"));
     delta={content:JSON.stringify(data.evidence?{refs:[line?.[0]||0]}:{goals:[{goal:"Decir cuándo es la reunión",kind:goalKind}]})};
   }
   return new Response("data: "+JSON.stringify({choices:[{delta}]})+"\n\ndata: [DONE]\n\n");
@@ -148,4 +148,25 @@ test("No muestra una captura si la pestaña cambió mientras se tomaba",{timeout
   t.after(()=>{chrome.tabs.get=original;});
   await ask(body=>hasResult(body)?{content:NOTICE}:inspect);
   assert.equal(captures()[0].image,undefined);
+});
+
+test("En chess.com, el reintento lee el tablero y no la página",{timeout:5000},async t=>{
+  // Reproduces the activity log: the model answers from the capture and then picks inspect_page, which cannot see the pieces.
+  const tab={id:1,windowId:7,title:"Ajedrez",url:"https://www.chess.com/play/computer",active:true};
+  const {query,get}=chrome.tabs;
+  chrome.tabs.query=async()=>[tab];
+  chrome.tabs.get=async()=>tab;
+  const nobody={name:null,rating:null,clock:null};
+  chrome.scripting={executeScript:async()=>[{result:{path:"/play/computer",pieces:[["wk","51"],["wr","11"],["bk","58"]],moves:[],selected:-1,
+    top:nobody,bottom:nobody,game:{fen:"4k3/8/8/8/8/8/8/R3K3 w - - 0 1",variant:"chess",headers:{}}}}]};
+  chrome.runtime.sendNativeMessage=async()=>({name:"Stockfish",depth:9,lines:[{cp:500,pv:["a1a7"]}]});
+  t.after(()=>{Object.assign(chrome.tabs,{query,get});delete chrome.scripting;delete chrome.runtime.sendNativeMessage;});
+  const answer=await ask(body=>{
+    if(hasResult(body))return {content:"Torre a7"};
+    if(body.tool_choice!=="required")return {content:"Creo que torre a7"};
+    const name=body.tools.some(tool=>tool.function.name==="inspect_page")?"inspect_page":body.tools[0].function.name;
+    return {tool_calls:[{index:0,id:"c1",type:"function",function:{name,arguments:"{}"}}]};
+  });
+  assert.deepEqual(events.filter(e=>e.type==="TOOL_STARTED").map(e=>e.name),["analyze_chess"]);
+  assert.equal(answer,"Torre a7");
 });

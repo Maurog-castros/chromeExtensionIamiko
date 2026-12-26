@@ -1,3 +1,7 @@
+## IAmiko Browser Agent 0.8.1
+
+Si el modelo responde sobre una partida de chess.com sin leer el tablero, el reintento usa analyze_chess. Antes podía elegir la lectura de página, que no ve las piezas, y la respuesta se descartaba.
+
 ## IAmiko Browser Agent 0.8.0
 
 Nuevo asistente para tus partidas de chess.com, chess_auto_assist. Muestra una miniatura de la partida en el chat, reconoce tu cuenta, tu color y tu turno, y propone la mejor jugada de Stockfish local. Pide aprobación una vez por chat y pestaña. La jugada la haces tú en el tablero.
