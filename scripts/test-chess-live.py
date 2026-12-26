@@ -6,7 +6,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from tempfile import TemporaryDirectory
-import json, os, sys, time
+import json, os, re, sys, time
 
 sys.stdout.reconfigure(encoding="utf8")
 root = Path(__file__).resolve().parents[1]
@@ -22,7 +22,7 @@ NF3 = ("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2", ["e4", 
 BC4 = ("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3", ["e4", "e5", "Nf3", "Nc6", "Bc4"])
 # Position on the board, message and whether a new recommendation is expected.
 TURNS = [(E4, "ayudame en esta partida soy las negras abajo", True), (E4, "respuestas cortas", False),
-    (NF3, "mi oponente movio caballo", True), (NF3, "mi oponente movio a caballo f3", True), (BC4, "y ahora?", True)]
+    (NF3, "mi oponente movio caballo", True), (NF3, "mi oponente movio a caballo f3", True), (BC4, "solo dime la mejor jugada proxima sin tanta explicacion", True), (BC4, "y ahora?", True)]
 
 
 def html(position):
@@ -63,6 +63,9 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     panel.evaluate("""() => { window.done = []; window.plans = []; chrome.runtime.onMessage.addListener(m => {
       if (m.source !== "IAMIKO_AGENT") return;
       if (m.type === "PLAN") window.plans.push(m.text);
+      // chess_auto_assist asks once per chat. Any other approval is a failure.
+      if (m.type === "APPROVAL_REQUIRED" && m.call?.function.name === "chess_auto_assist")
+        return setTimeout(() => document.querySelector(".approval-card .approve").click(), 50);
       if (["DONE", "ERROR", "APPROVAL_REQUIRED"].includes(m.type)) window.done.push([m.type, m.message?.content || m.message || m.summary]);
     }); }""")
     for number, (position, text, recommend) in enumerate(TURNS, 1):
@@ -79,6 +82,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         problems = [] if kind == "DONE" else [kind]
         if "No pude verificar" in answer:
             problems.append("sin verificar")
+        if re.search(r"¿[^?]*\b(hago|haga|juego yo|juegue|ejecuto|ejecute|muevo|mueva|quién)\b", answer, re.I):
+            problems.append("ofrece mover piezas")
         if recommend:
             if position[0] not in worker.evaluate("self.fens"):
                 problems.append("no leyó la posición actual")

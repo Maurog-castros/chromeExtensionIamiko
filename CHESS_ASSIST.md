@@ -9,7 +9,7 @@ La extensión IAmiko ahora incluye un asistente automático para partidas en che
 3. **Detecta si es el turno** del usuario
 4. **Analiza la posición** con el motor Stockfish local
 5. **Propone la mejor jugada** basada en el análisis del motor
-6. **Pregunta al usuario** si el agente IAmiko debe ejecutar el movimiento o si lo hará manualmente
+6. **Deja la jugada en tus manos**: el agente no mueve piezas
 
 ## Cómo usar
 
@@ -40,7 +40,7 @@ También puedes invocar la herramienta directamente desde el chat:
 - **Detección de turno**: Identifica cuándo es tu turno de jugar
 - **Análisis con Stockfish**: Usa el motor local para evaluar la posición
 - **Propuesta de jugada**: Sugiere la mejor jugada con evaluación numérica
-- **Interacción**: Pregunta si quieres que el agente ejecute la jugada o la hagas tú
+- **Interacción**: Propone la jugada y tú la haces en el tablero
 
 ## Requisitos
 
@@ -59,7 +59,7 @@ También puedes invocar la herramienta directamente desde el chat:
 5. Extension identifica posición, turno y jugador
 6. Motor Stockfish analiza la posición
 7. Extension propone mejor jugada
-8. Usuario decide quién ejecuta la jugada
+8. Usuario hace la jugada en el tablero
 ```
 
 ## Notas técnicas
@@ -69,4 +69,4 @@ También puedes invocar la herramienta directamente desde el chat:
 - El agente no mueve piezas: el tablero no expone controles que pueda pulsar, así que la jugada la haces tú
 - El análisis incluye evaluación numérica y variantes
 - La mejor jugada se basa en el análisis de Stockfish
-- El usuario puede aprobar o rechazar la ejecución automática
+- El usuario puede aprobar o rechazar el uso del asistente

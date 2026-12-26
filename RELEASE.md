@@ -1,3 +1,7 @@
+## IAmiko Browser Agent 0.8.2
+
+El asistente de ajedrez ya no ofrece hacer la jugada, porque no puede mover piezas. Propone la mejor y tú la haces en el tablero.
+
 ## IAmiko Browser Agent 0.8.1
 
 Si el modelo responde sobre una partida de chess.com sin leer el tablero, el reintento usa analyze_chess. Antes podía elegir la lectura de página, que no ve las piezas, y la respuesta se descartaba.

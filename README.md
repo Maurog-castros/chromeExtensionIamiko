@@ -98,7 +98,7 @@ Con IAMIKO_TOKEN en el entorno, node scripts/benchmark-iamiko.mjs mide cinco con
 
 Para distribuir la extensión incluye solamente manifest.json, background, content, shared y sidepanel. Nunca empaquetes el directorio de trabajo completo ni archivos .env.
 
-Con IAMIKO_TOKEN en el entorno, python scripts/test-chess-live.py mantiene un chat de cinco turnos sobre una partida simulada contra un bot, con el modelo y Stockfish reales. Consume la API.
+Con IAMIKO_TOKEN en el entorno, python scripts/test-chess-live.py mantiene un chat de seis turnos sobre una partida simulada contra un bot, con el modelo y Stockfish reales. Consume la API.
 
 ## Actualizaciones desde GitHub Releases en Windows
 
