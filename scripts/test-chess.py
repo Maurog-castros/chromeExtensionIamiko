@@ -71,6 +71,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     }""")
     worker.evaluate("reply => { self.engineReply = reply; }", host.analyze(engine, RUY, 500))
 
+    views, shown = [], []
+
     def ask(url, name, tool="analyze_chess", kind="read", reject=False):
         fixture["name"] = name
         page.goto(url)
@@ -79,6 +81,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
         panel.goto(base + "/sidepanel/sidepanel.html")
         page.bring_to_front()
         panel.evaluate("""() => { window.done = null; chrome.runtime.onMessage.addListener(m => {
+          if (m.source === "IAMIKO_AGENT" && m.type === "CAPTURE") (window.views ??= []).push(m.image);
+          if (m.source === "IAMIKO_AGENT" && m.type === "APPROVAL_REQUIRED") setTimeout(() => document.querySelector(".approval-card .approve").click(), 50);
           if (m.source === "IAMIKO_AGENT" && ["DONE", "ERROR"].includes(m.type)) window.done = m.message.content || m.message;
         }); }""")
         panel.evaluate("""() => { const box = document.querySelector("#prompt"); box.value = "¿Mejor jugada?";
@@ -88,6 +92,8 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
             if answer:
                 break
             panel.wait_for_timeout(100)
+        views[:] = panel.evaluate("window.views || []")
+        shown[:] = panel.locator(".page-capture img").evaluate_all("images => images.map(i => i.src)")
         panel.close()
         messages = worker.evaluate("self.bodies")
         result = next(json.loads(m["content"]) for m in messages[-1] if m["role"] == "tool")
@@ -126,3 +132,18 @@ with sync_playwright() as p, TemporaryDirectory(ignore_cleanup_errors=True) as p
     answer, _, messages = ask("https://www.chess.com/analysis", "analysis", "screenshot", reject=True)
     assert answer == "Recomendación final" and "no aceptó la captura" in messages[-1][-1]["content"]
     print("Captura: OK")
+
+    # The assistant must work end to end: approval, new thumbnail, engine, evidence and image for the model.
+    worker.evaluate("self.engineCalls = []")
+    answer, result, messages = ask("https://www.chess.com/game/live/1", "analysis", "chess_auto_assist")
+    assert answer == "Recomendación final", answer
+    assert result["ok"] and result["bestMove"] == result["engine"]["lines"][0], result
+    assert result["bestMove"]["uci"] in result["message"] and worker.evaluate("self.engineCalls.filter(e => e.type === 'chess-engine').length") == 1
+    assert len(views) == 2 and shown[-2:] == views, "Falta la miniatura en el chat"
+    sent = messages[-1][-1]["content"][1]["image_url"]["url"]
+    assert sent.startswith("data:image/jpeg;base64,") and len(sent) > len(views[-1]), "El modelo no recibió la captura"
+    print("Asistente: OK\n" + result["message"])
+
+    _, result, _ = ask("https://www.chess.com/game/live/100474888935", "finished", "chess_auto_assist")
+    assert result["ok"] and result["players"]["blancas"]["name"] == "Hikaru", result
+    print("Asistente en partida terminada: OK")

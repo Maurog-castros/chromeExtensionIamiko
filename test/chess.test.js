@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {describeMove,formatScore,interpret,placement,summarize,validFen} from "../background/chess.js";
+import {chessAutoAssist,describeMove,formatScore,interpret,placement,summarize,validFen} from "../background/chess.js";
 import {applyProof,observe} from "../background/goals.js";
 
 const RUY = "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1";
@@ -90,4 +90,58 @@ test("contra un bot usa los nombres visibles cuando la cabecera trae null", () =
   assert.deepEqual(data.players.blancas, {name:"Guest", rating:null, clock:null});
   assert.deepEqual(data.players.negras, {name:"Grook", rating:"300", clock:null});
   assert.equal(data.you, "blancas");
+});
+
+const WHITE_MATES = "6k1/5ppp/8/8/8/8/5PPP/R5K1";
+async function assist({turn = "w", bottom = "maurocastros", flipped = false, playingAs = null, engine, captureError} = {}) {
+  const tab = {id:1, windowId:7, active:true, title:"Partida", url:"https://www.chess.com/game/live/1"};
+  const calls = [], shown = [];
+  const page = raw({path:"/game/live/1", pieces:pieces(WHITE_MATES), flipped, top:{...nobody, name:"Rival"}, bottom:{...nobody, name:bottom},
+    game:{fen:`${WHITE_MATES} ${turn} - - 0 1`, playingAs, variant:"chess", headers:{}, moves:["e4"]}});
+  globalThis.createImageBitmap = async () => ({width:960, height:540, close() {}});
+  globalThis.OffscreenCanvas = class {
+    constructor(width) { this.width = width; }
+    getContext() { return {drawImage() {}}; }
+    async convertToBlob() { return new Blob([String(this.width)]); }
+  };
+  globalThis.chrome = {
+    scripting:{executeScript:async () => [{result:page}]},
+    tabs:{get:async () => tab, captureVisibleTab:async () => { if (captureError) throw Error(captureError); return "data:image/jpeg;base64,AAAA"; }},
+    runtime:{sendNativeMessage:async (_, entry) => { calls.push(entry.fen); return engine || {name:"Stockfish", depth:9, lines:[{mate:1, pv:["a1a8"]}]}; }},
+  };
+  return {result:await chessAutoAssist(tab, undefined, view => shown.push(view)), calls, shown};
+}
+test("el asistente propone la mejor jugada en tu turno y muestra la miniatura", async () => {
+  const {result, calls, shown} = await assist();
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual([result.isMyUsername, result.myColor, result.isMyTurn], [true, "blancas", true]);
+  assert.deepEqual(calls, [`${WHITE_MATES} w - - 0 1`]);
+  assert.equal(result.bestMove.uci, "a1a8");
+  assert.match(result.message, /torre a1-a8/);
+  assert.match(result.summary, /Opción 1: torre a1-a8/);
+  assert.equal(shown.length, 1);
+  assert.notEqual(shown[0].thumbnail, shown[0].image);
+});
+test("el asistente reconoce al usuario con negras y el tablero girado", async () => {
+  const {result, calls} = await assist({turn:"b", flipped:true, playingAs:2});
+  assert.deepEqual([result.isMyUsername, result.myColor, result.isMyTurn], [true, "negras", true]);
+  assert.equal(calls.length, 1);
+});
+test("el asistente espera cuando mueve el rival", async () => {
+  const {result, calls} = await assist({turn:"b"});
+  assert.deepEqual([result.ok, result.isMyTurn, result.bestMove], [true, false, null]);
+  assert.equal(calls.length, 0);
+  assert.match(result.summary, /Mueve tu rival/);
+});
+test("sin color conocido el asistente analiza el turno actual", async () => {
+  const {result} = await assist({bottom:"Otro"});
+  assert.deepEqual([result.isMyUsername, result.isMyTurn], [false, null]);
+  assert.equal(result.bestMove.uci, "a1a8");
+});
+test("el asistente sigue sin captura y avisa si falta el motor", async () => {
+  const {result, shown} = await assist({captureError:"sin permiso", engine:{error:"motor ausente"}});
+  assert.equal(result.ok, true, result.error);
+  assert.equal(shown[0].error, "sin permiso");
+  assert.equal(result.bestMove, null);
+  assert.match(result.summary, /Motor no disponible: motor ausente/);
 });

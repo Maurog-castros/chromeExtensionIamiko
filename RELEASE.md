@@ -1,3 +1,7 @@
+## IAmiko Browser Agent 0.8.0
+
+Nuevo asistente para tus partidas de chess.com, chess_auto_assist. Muestra una miniatura de la partida en el chat, reconoce tu cuenta, tu color y tu turno, y propone la mejor jugada de Stockfish local. Pide aprobación una vez por chat y pestaña. La jugada la haces tú en el tablero.
+
 ## IAmiko Browser Agent 0.7.0
 
 Al preguntar por la página, el chat muestra una miniatura de la pestaña que estás viendo antes de explicar lo que ve y qué puede hacer. El modelo recibe la misma captura, que incluye todo lo visible en la pestaña. Las conversaciones generales no envían capturas y, si el modelo no acepta imágenes, responde leyendo la página. Las miniaturas se guardan con el chat mediante el permiso unlimitedStorage.

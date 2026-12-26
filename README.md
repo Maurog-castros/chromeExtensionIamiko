@@ -59,7 +59,9 @@ Usa sesiones abiertas de Mi Kanban y GitHub. IAmiko recibe el contexto de la sol
 
 `analyze_chess` lee las piezas, el FEN, el turno, los jugadores y las jugadas de chess.com y evalúa la posición con Stockfish en tu equipo. Es de solo lectura y no requiere aprobación.
 
-Funciona en el tablero de análisis, en partidas terminadas, contra bots y en partidas en curso. Entrega la posición, el motor y la captura en cualquier estado.
+`chess_auto_assist` ayuda en tu propia partida: muestra una miniatura nueva, reconoce tu cuenta, tu color y tu turno, y propone la mejor jugada de Stockfish. Pide aprobación una vez por chat y pestaña. Detalles en [CHESS_ASSIST.md](CHESS_ASSIST.md).
+
+Funcionan en el tablero de análisis, en partidas terminadas, contra bots y en partidas en curso. Entrega la posición, el motor y la captura en cualquier estado.
 
 La lectura se hace en [background/chess.js](background/chess.js). Usa la posición que publica el tablero de la página y la compara con las piezas visibles. Si chess.com deja de publicarla, reconstruye el FEN con las piezas y la jugada seleccionada, y avisa que el enroque y la captura al paso son estimados. Si no puede saber el turno, no consulta el motor.
 

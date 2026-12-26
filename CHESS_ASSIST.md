@@ -64,7 +64,9 @@ También puedes invocar la herramienta directamente desde el chat:
 
 ## Notas técnicas
 
-- La captura se muestra automáticamente en el chat
+- La captura se muestra automáticamente en el chat. Si falla, el análisis continúa
+- El motor se consulta en tu turno o cuando no se conoce tu color
+- El agente no mueve piezas: el tablero no expone controles que pueda pulsar, así que la jugada la haces tú
 - El análisis incluye evaluación numérica y variantes
 - La mejor jugada se basa en el análisis de Stockfish
 - El usuario puede aprobar o rechazar la ejecución automática
